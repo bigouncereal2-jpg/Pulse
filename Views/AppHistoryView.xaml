@@ -1,0 +1,119 @@
+<UserControl x:Class="Pulse.Views.AppHistoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <Style x:Key="Cell" TargetType="TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,0,10,0"/>
+            <Setter Property="FontSize" Value="12.5"/>
+        </Style>
+        <Style x:Key="Hdr" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="Foreground" Value="{StaticResource Text2}"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="22,18,22,12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <DockPanel>
+            <TextBlock Text="App history" Style="{StaticResource H1}" VerticalAlignment="Center"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Border Style="{StaticResource SegmentHost}">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton Style="{StaticResource Segment}" GroupName="ar" Content="Today" IsChecked="{Binding Range, Converter={StaticResource Eq}, ConverterParameter=today}"/>
+                        <RadioButton Style="{StaticResource Segment}" GroupName="ar" Content="24 hours" IsChecked="{Binding Range, Converter={StaticResource Eq}, ConverterParameter=24h}"/>
+                        <RadioButton Style="{StaticResource Segment}" GroupName="ar" Content="7 days" IsChecked="{Binding Range, Converter={StaticResource Eq}, ConverterParameter=7d}"/>
+                        <RadioButton Style="{StaticResource Segment}" GroupName="ar" Content="30 days" IsChecked="{Binding Range, Converter={StaticResource Eq}, ConverterParameter=30d}"/>
+                        <RadioButton Style="{StaticResource Segment}" GroupName="ar" Content="All time" IsChecked="{Binding Range, Converter={StaticResource Eq}, ConverterParameter=all}"/>
+                    </StackPanel>
+                </Border>
+                <Button Style="{StaticResource Ghost}" Margin="8,0,0,0" Command="{Binding RefreshCommand}" ToolTip="Refresh" Padding="9,7">
+                    <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="13"/>
+                </Button>
+            </StackPanel>
+        </DockPanel>
+        <TextBlock Grid.Row="1" Text="{Binding Summary}" Style="{StaticResource Caption}" Margin="0,6,0,14" TextWrapping="Wrap"/>
+
+        <Border Grid.Row="2" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="0,0,10,6">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="190"/>
+                    <ColumnDefinition Width="96"/>
+                    <ColumnDefinition Width="104"/>
+                    <ColumnDefinition Width="104"/>
+                    <ColumnDefinition Width="104"/>
+                </Grid.ColumnDefinitions>
+                <Button Style="{StaticResource HeaderButton}" HorizontalContentAlignment="Left" Command="{Binding SortCommand}" CommandParameter="name">
+                    <TextBlock Text="App" Style="{StaticResource Hdr}"/>
+                </Button>
+                <Button Grid.Column="1" Style="{StaticResource HeaderButton}" Command="{Binding SortCommand}" CommandParameter="cpu">
+                    <TextBlock Text="CPU time" Style="{StaticResource Hdr}"/>
+                </Button>
+                <Button Grid.Column="2" Style="{StaticResource HeaderButton}" Command="{Binding SortCommand}" CommandParameter="gpu">
+                    <TextBlock Text="GPU time" Style="{StaticResource Hdr}"/>
+                </Button>
+                <Button Grid.Column="3" Style="{StaticResource HeaderButton}" Command="{Binding SortCommand}" CommandParameter="disk">
+                    <TextBlock Text="Disk I/O" Style="{StaticResource Hdr}"/>
+                </Button>
+                <Button Grid.Column="4" Style="{StaticResource HeaderButton}" Command="{Binding SortCommand}" CommandParameter="mem">
+                    <TextBlock Text="Peak memory" Style="{StaticResource Hdr}"/>
+                </Button>
+                <Button Grid.Column="5" Style="{StaticResource HeaderButton}" Command="{Binding SortCommand}" CommandParameter="run">
+                    <TextBlock Text="Running time" Style="{StaticResource Hdr}"/>
+                </Button>
+            </Grid>
+        </Border>
+
+        <ListBox Grid.Row="3" ItemsSource="{Binding Rows}" Style="{StaticResource PlainList}" ItemContainerStyle="{StaticResource RowItem}" Margin="0,4,0,0">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Grid Height="34">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="190"/>
+                            <ColumnDefinition Width="96"/>
+                            <ColumnDefinition Width="104"/>
+                            <ColumnDefinition Width="104"/>
+                            <ColumnDefinition Width="104"/>
+                        </Grid.ColumnDefinitions>
+                        <DockPanel Margin="8,0,0,0">
+                            <Grid Width="18" Height="18" Margin="0,0,10,0" DockPanel.Dock="Left">
+                                <Border Style="{StaticResource Avatar}" Visibility="{Binding Icon, Converter={StaticResource NotNullVis}}">
+                                    <TextBlock Text="{Binding Initial}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource Text2}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <Image Source="{Binding Icon}" RenderOptions.BitmapScalingMode="HighQuality"/>
+                            </Grid>
+                            <TextBlock Text="{Binding ImageName}" DockPanel.Dock="Right" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="8,0" TextTrimming="CharacterEllipsis" MaxWidth="180"/>
+                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </DockPanel>
+                        <Grid Grid.Column="1" Margin="8,0,10,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="70"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Height="6" CornerRadius="3" Background="{StaticResource Surface3}" VerticalAlignment="Center">
+                                <Border CornerRadius="3" Background="{StaticResource CpuBrush}" RenderTransformOrigin="0,0.5">
+                                    <Border.RenderTransform>
+                                        <ScaleTransform ScaleX="{Binding CpuShare}"/>
+                                    </Border.RenderTransform>
+                                </Border>
+                            </Border>
+                            <TextBlock Grid.Column="1" Text="{Binding CpuTime}" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="12.5"/>
+                        </Grid>
+                        <TextBlock Grid.Column="2" Text="{Binding GpuTime}" Style="{StaticResource Cell}"/>
+                        <TextBlock Grid.Column="3" Text="{Binding DiskIo}" Style="{StaticResource Cell}"/>
+                        <TextBlock Grid.Column="4" Text="{Binding PeakMemory}" Style="{StaticResource Cell}"/>
+                        <TextBlock Grid.Column="5" Text="{Binding RunTime}" Style="{StaticResource Cell}"/>
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </Grid>
+</UserControl>
