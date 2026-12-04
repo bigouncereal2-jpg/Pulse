@@ -17,6 +17,8 @@ public sealed unsafe partial class Sampler : IDisposable
     readonly PdhQuery.Counter? _cpuTotal, _cpuCores, _cpuPerf, _cpuFreq;
     readonly PdhQuery.Counter? _diskIdle, _diskRead, _diskWrite, _diskLatency;
     readonly PdhQuery.Counter? _gpuEngine, _gpuDedicated, _gpuShared;
+    readonly PdhQuery.Counter? _energy;
+    readonly BatteryReader _battery = new();
     readonly PdhQuery.Counter? _memModified, _memStandbyNormal, _memStandbyReserve, _memStandbyCore, _memFree;
 
     long _lastTimestamp;
@@ -37,6 +39,7 @@ public sealed unsafe partial class Sampler : IDisposable
         _gpuEngine = _q.Add(@"\GPU Engine(*)\Utilization Percentage");
         _gpuDedicated = _q.Add(@"\GPU Adapter Memory(*)\Dedicated Usage");
         _gpuShared = _q.Add(@"\GPU Adapter Memory(*)\Shared Usage");
+        _energy = _q.Add(@"\Energy Meter(*)\Power");
         _memModified = _q.Add(@"\Memory\Modified Page List Bytes");
         _memStandbyNormal = _q.Add(@"\Memory\Standby Cache Normal Priority Bytes");
         _memStandbyReserve = _q.Add(@"\Memory\Standby Cache Reserve Bytes");
@@ -55,6 +58,7 @@ public sealed unsafe partial class Sampler : IDisposable
         _wake.Set();
         _thread.Join(2000);
         _q.Dispose();
+        _battery.Dispose();
         if (_procBuf != null) System.Runtime.InteropServices.NativeMemory.Free(_procBuf);
     }
 
@@ -100,6 +104,7 @@ public sealed unsafe partial class Sampler : IDisposable
             Nets = ReadNetworks(elapsed),
             Gpus = gpus,
             Procs = procs,
+            Power = ReadPower(gpus),
         };
     }
 
@@ -276,6 +281,47 @@ public sealed unsafe partial class Sampler : IDisposable
             catch { }
         }
         return list.OrderBy(n => n.Kind == "Wi-Fi" || n.Kind == "Ethernet" ? 0 : 1).ThenBy(n => n.Name).ToList();
+    }
+
+    // ---------------- Power ----------------
+    PowerSample ReadPower(List<GpuSample> gpus)
+    {
+        var p = new PowerSample();
+        foreach (var (name, mw) in _energy?.Values() ?? [])
+        {
+            var n = name.ToLowerInvariant();
+            if (n.EndsWith("_pkg")) p.CpuPackageW = (p.CpuPackageW ?? 0) + mw / 1000;
+            else if (n.EndsWith("_core")) p.CpuCoresW = (p.CpuCoresW ?? 0) + mw / 1000;
+        }
+        // Discrete NVIDIA power via NVML, only while the GPU is already awake (never wake a sleeping laptop dGPU).
+        foreach (var g in gpus.Where(g => g.Name.Contains("NVIDIA", StringComparison.OrdinalIgnoreCase)))
+        {
+            g.PowerW = g.Util > 0.5 || g.DedicatedUsed > 64UL * 1024 * 1024 ? Nvml.PowerW(g.Name) : null;
+            if (g.PowerW is { } w) { p.GpuW = (p.GpuW ?? 0) + w; p.GpuName = g.Name; }
+        }
+        try
+        {
+            if (_battery.Read() is { } b)
+            {
+                p.HasBattery = true;
+                p.BatteryRateW = b.rateW;
+                p.BatteryPercent = b.percent;
+                p.OnAc = b.onAc;
+            }
+        }
+        catch { }
+
+        if (p.HasBattery && !p.OnAc && p.BatteryRateW is double r && r < -0.1)
+        {
+            p.TotalW = -r;
+            p.Source = "Whole system (battery discharge rate)";
+        }
+        else
+        {
+            p.TotalW = (p.CpuPackageW ?? 0) + (p.GpuW ?? 0);
+            p.Source = p.GpuW != null ? "CPU package + NVIDIA GPU" : "CPU package (includes integrated GPU)";
+        }
+        return p;
     }
 
     // ---------------- GPU ----------------

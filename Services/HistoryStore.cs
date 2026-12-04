@@ -8,7 +8,8 @@ public sealed class HistorySeries
     public int Bucket;
     public int Count;
     public double[] Cpu = [], CpuMax = [], Mem = [], MemMax = [], Disk = [], DiskMax = [], DiskRead = [], DiskWrite = [],
-        NetRecv = [], NetSent = [], Gpu = [], GpuMax = [];
+        NetRecv = [], NetSent = [], Gpu = [], GpuMax = [], Power = [], PowerMax = [], CpuW = [], GpuW = [];
+    public double EnergyWh;
     public double RecordedSeconds, TotalRecv, TotalSent, TotalRead, TotalWrite;
     public DateTime? FirstRecord;
 }
@@ -30,6 +31,8 @@ public sealed class HistoryStore : IDisposable
     sealed class MinuteAgg
     {
         public int N;
+        public int PowerN;
+        public double Power, PowerMax, CpuW, GpuW;
         public double Secs, Cpu, CpuMax, Mem, MemMax, MemUsed, Disk, DiskMax, DiskRead, DiskWrite, NetRecv, NetSent, Gpu, GpuMax, GpuMem;
     }
 
@@ -76,6 +79,10 @@ public sealed class HistoryStore : IDisposable
                 ts INTEGER, app TEXT, cpu_s REAL, gpu_s REAL, disk_b REAL, mem REAL,
                 PRIMARY KEY(ts, app)) WITHOUT ROWID;
             """);
+        foreach (var col in new[] { "power", "power_max", "cpu_w", "gpu_w" })
+        {
+            try { Exec($"ALTER TABLE samples ADD COLUMN {col} REAL"); } catch (SqliteException) { }
+        }
     }
 
     void Exec(string sql)
@@ -112,6 +119,14 @@ public sealed class HistoryStore : IDisposable
             a.Gpu += gpu;
             a.GpuMax = Math.Max(a.GpuMax, gpu);
             a.GpuMem += s.Gpus.Sum(g => (double)g.DedicatedUsed);
+            if (s.Power.Available)
+            {
+                a.PowerN++;
+                a.Power += s.Power.TotalW;
+                a.PowerMax = Math.Max(a.PowerMax, s.Power.TotalW);
+                a.CpuW += s.Power.CpuPackageW ?? 0;
+                a.GpuW += s.Power.GpuW ?? 0;
+            }
 
             if (!RecordApps) return;
             foreach (var grp in s.Procs.GroupBy(p => p.Name, StringComparer.OrdinalIgnoreCase))
@@ -160,12 +175,15 @@ public sealed class HistoryStore : IDisposable
                 using var cmd = _writer.CreateCommand();
                 cmd.Transaction = tx;
                 cmd.CommandText = """
-                    INSERT INTO samples VALUES($ts,$secs,$cpu,$cpuMax,$mem,$memMax,$memUsed,$disk,$diskMax,$dr,$dw,$nr,$ns,$gpu,$gpuMax,$gpuMem)
+                    INSERT INTO samples(ts,secs,cpu,cpu_max,mem,mem_max,mem_used,disk,disk_max,disk_read,disk_write,net_recv,net_sent,gpu,gpu_max,gpu_mem,power,power_max,cpu_w,gpu_w)
+                    VALUES($ts,$secs,$cpu,$cpuMax,$mem,$memMax,$memUsed,$disk,$diskMax,$dr,$dw,$nr,$ns,$gpu,$gpuMax,$gpuMem,$pw,$pwMax,$cpuW,$gpuW)
                     ON CONFLICT(ts) DO UPDATE SET secs=secs+excluded.secs, cpu=(cpu+excluded.cpu)/2, cpu_max=MAX(cpu_max,excluded.cpu_max),
                       mem=(mem+excluded.mem)/2, mem_max=MAX(mem_max,excluded.mem_max), mem_used=excluded.mem_used,
                       disk=(disk+excluded.disk)/2, disk_max=MAX(disk_max,excluded.disk_max), disk_read=(disk_read+excluded.disk_read)/2,
                       disk_write=(disk_write+excluded.disk_write)/2, net_recv=(net_recv+excluded.net_recv)/2, net_sent=(net_sent+excluded.net_sent)/2,
-                      gpu=(gpu+excluded.gpu)/2, gpu_max=MAX(gpu_max,excluded.gpu_max), gpu_mem=excluded.gpu_mem
+                      gpu=(gpu+excluded.gpu)/2, gpu_max=MAX(gpu_max,excluded.gpu_max), gpu_mem=excluded.gpu_mem,
+                      power=COALESCE((power+excluded.power)/2, excluded.power, power), power_max=MAX(COALESCE(power_max,0),COALESCE(excluded.power_max,0)),
+                      cpu_w=COALESCE((cpu_w+excluded.cpu_w)/2, excluded.cpu_w, cpu_w), gpu_w=COALESCE((gpu_w+excluded.gpu_w)/2, excluded.gpu_w, gpu_w)
                     """;
                 cmd.Parameters.AddWithValue("$ts", _curMinute);
                 cmd.Parameters.AddWithValue("$secs", a.Secs);
@@ -183,6 +201,11 @@ public sealed class HistoryStore : IDisposable
                 cmd.Parameters.AddWithValue("$gpu", a.Gpu / n);
                 cmd.Parameters.AddWithValue("$gpuMax", a.GpuMax);
                 cmd.Parameters.AddWithValue("$gpuMem", a.GpuMem / n);
+                object PN(double v) => a.PowerN > 0 ? v / a.PowerN : DBNull.Value;
+                cmd.Parameters.AddWithValue("$pw", PN(a.Power));
+                cmd.Parameters.AddWithValue("$pwMax", a.PowerN > 0 ? a.PowerMax : DBNull.Value);
+                cmd.Parameters.AddWithValue("$cpuW", PN(a.CpuW));
+                cmd.Parameters.AddWithValue("$gpuW", PN(a.GpuW));
                 cmd.ExecuteNonQuery();
             }
 
@@ -278,6 +301,7 @@ public sealed class HistoryStore : IDisposable
         double[] New() { var a = new double[count]; Array.Fill(a, double.NaN); return a; }
         s.Cpu = New(); s.CpuMax = New(); s.Mem = New(); s.MemMax = New(); s.Disk = New(); s.DiskMax = New();
         s.DiskRead = New(); s.DiskWrite = New(); s.NetRecv = New(); s.NetSent = New(); s.Gpu = New(); s.GpuMax = New();
+        s.Power = New(); s.PowerMax = New(); s.CpuW = New(); s.GpuW = New();
 
         var rows = new List<double[]>();
         using (var conn = new SqliteConnection(_connString))
@@ -287,7 +311,8 @@ public sealed class HistoryStore : IDisposable
             cmd.CommandText = """
                 SELECT (ts/$b)*$b, AVG(cpu), MAX(cpu_max), AVG(mem), MAX(mem_max), AVG(disk), MAX(disk_max), AVG(disk_read), AVG(disk_write),
                        AVG(net_recv), AVG(net_sent), AVG(gpu), MAX(gpu_max), SUM(secs), SUM(net_recv*secs), SUM(net_sent*secs),
-                       SUM(disk_read*secs), SUM(disk_write*secs)
+                       SUM(disk_read*secs), SUM(disk_write*secs),
+                       AVG(power), MAX(power_max), AVG(cpu_w), AVG(gpu_w), SUM(power*secs)
                 FROM samples WHERE ts >= $from GROUP BY 1 ORDER BY 1
                 """;
             cmd.Parameters.AddWithValue("$b", bucket);
@@ -295,8 +320,8 @@ public sealed class HistoryStore : IDisposable
             using var r = cmd.ExecuteReader();
             while (r.Read())
             {
-                var row = new double[18];
-                for (var i = 0; i < 18; i++) row[i] = r.IsDBNull(i) ? 0 : r.GetDouble(i);
+                var row = new double[23];
+                for (var i = 0; i < 23; i++) row[i] = r.IsDBNull(i) ? (i >= 18 && i <= 21 ? double.NaN : 0) : r.GetDouble(i);
                 rows.Add(row);
             }
             using var first = conn.CreateCommand();
@@ -310,7 +335,10 @@ public sealed class HistoryStore : IDisposable
             {
                 var a = _cur; double n = a.N;
                 rows.Add([_curMinute / bucket * bucket, a.Cpu / n, a.CpuMax, a.Mem / n, a.MemMax, a.Disk / n, a.DiskMax, a.DiskRead / n, a.DiskWrite / n,
-                    a.NetRecv / n, a.NetSent / n, a.Gpu / n, a.GpuMax, a.Secs, a.NetRecv / n * a.Secs, a.NetSent / n * a.Secs, a.DiskRead / n * a.Secs, a.DiskWrite / n * a.Secs]);
+                    a.NetRecv / n, a.NetSent / n, a.Gpu / n, a.GpuMax, a.Secs, a.NetRecv / n * a.Secs, a.NetSent / n * a.Secs, a.DiskRead / n * a.Secs, a.DiskWrite / n * a.Secs,
+                    a.PowerN > 0 ? a.Power / a.PowerN : double.NaN, a.PowerN > 0 ? a.PowerMax : double.NaN,
+                    a.PowerN > 0 ? a.CpuW / a.PowerN : double.NaN, a.PowerN > 0 ? a.GpuW / a.PowerN : double.NaN,
+                    a.PowerN > 0 ? a.Power / a.PowerN * a.Secs : 0]);
                 s.FirstRecord ??= DateTimeOffset.FromUnixTimeSeconds(_curMinute).LocalDateTime;
             }
         }
@@ -328,6 +356,11 @@ public sealed class HistoryStore : IDisposable
             s.DiskRead[i] = Avg(s.DiskRead[i], row[7], merge); s.DiskWrite[i] = Avg(s.DiskWrite[i], row[8], merge);
             s.NetRecv[i] = Avg(s.NetRecv[i], row[9], merge); s.NetSent[i] = Avg(s.NetSent[i], row[10], merge);
             s.Gpu[i] = Avg(s.Gpu[i], row[11], merge); s.GpuMax[i] = Max(s.GpuMax[i], row[12], merge);
+            static double AvgN(double old, double v, bool m) => double.IsNaN(v) ? old : m && !double.IsNaN(old) ? (old + v) / 2 : v;
+            static double MaxN(double old, double v) => double.IsNaN(v) ? old : double.IsNaN(old) ? v : Math.Max(old, v);
+            s.Power[i] = AvgN(s.Power[i], row[18], merge); s.PowerMax[i] = MaxN(s.PowerMax[i], row[19]);
+            s.CpuW[i] = AvgN(s.CpuW[i], row[20], merge); s.GpuW[i] = AvgN(s.GpuW[i], row[21], merge);
+            s.EnergyWh += row[22] / 3600;
             s.RecordedSeconds += row[13]; s.TotalRecv += row[14]; s.TotalSent += row[15]; s.TotalRead += row[16]; s.TotalWrite += row[17];
         }
         return s;

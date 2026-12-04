@@ -20,6 +20,7 @@
     <SolidColorBrush x:Key="DiskBrush" Color="#43D9A3"/>
     <SolidColorBrush x:Key="NetBrush" Color="#FFA94D"/>
     <SolidColorBrush x:Key="GpuBrush" Color="#FF6B9A"/>
+    <SolidColorBrush x:Key="PowerBrush" Color="#FFD24D"/>
     <SolidColorBrush x:Key="AccentBrush" Color="#4EA8FF"/>
     <SolidColorBrush x:Key="DangerBrush" Color="#FF5A6A"/>
     <LinearGradientBrush x:Key="LogoBrush" StartPoint="0,0" EndPoint="1,1">

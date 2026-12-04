@@ -12,6 +12,17 @@ public sealed class Snapshot
     public required List<NetSample> Nets { get; init; }
     public required List<GpuSample> Gpus { get; init; }
     public required List<ProcSample> Procs { get; init; }
+    public required PowerSample Power { get; init; }
+}
+
+public sealed class PowerSample
+{
+    public double? CpuPackageW, CpuCoresW, GpuW, BatteryRateW, BatteryPercent;
+    public string GpuName = "";
+    public bool HasBattery, OnAc = true;
+    public double TotalW;
+    public string Source = "";
+    public bool Available => CpuPackageW != null || GpuW != null || (HasBattery && BatteryRateW is < 0);
 }
 
 public sealed class CpuSample
@@ -57,6 +68,7 @@ public sealed class GpuSample
     public List<KeyValuePair<string, double>> Engines = [];
     public ulong DedicatedUsed, DedicatedTotal, SharedUsed, SharedTotal;
     public double? TemperatureC;
+    public double? PowerW;
 }
 
 public sealed class ProcSample

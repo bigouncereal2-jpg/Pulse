@@ -37,6 +37,7 @@ public sealed class HistoryVM : ObservableObject
     public HistoryChartVM Disk { get; } = new() { Title = "Disk active time", Metric = "disk", Accent = Palette.Get("DiskBrush"), Legend = "Busiest disk" };
     public HistoryChartVM Network { get; } = new() { Title = "Network", Metric = "net", Accent = Palette.Get("NetBrush"), Legend = "Solid: download · Dashed: upload" };
     public HistoryChartVM Gpu { get; } = new() { Title = "GPU", Metric = "gpu", Accent = Palette.Get("GpuBrush"), Legend = "Busiest GPU" };
+    public HistoryChartVM Power { get; } = new() { Title = "Power", Metric = "power", Accent = Palette.Get("PowerBrush"), Legend = "Solid: average · Dashed: peak" };
     public ObservableCollection<HistoryChartVM> Charts { get; } = [];
 
     public string Range { get => _range; set { if (Set(ref _range, value)) Refresh(); } }
@@ -48,6 +49,9 @@ public sealed class HistoryVM : ObservableObject
     public string NetworkTotal { get => _network; set => Set(ref _network, value); }
     public string DiskTotal { get => _disk; set => Set(ref _disk, value); }
     public string Since { get => _since; set => Set(ref _since, value); }
+    string _energy = "", _avgPower = "";
+    public string Energy { get => _energy; set => Set(ref _energy, value); }
+    public string AvgPower { get => _avgPower; set => Set(ref _avgPower, value); }
     public bool Busy { get => _busy; set => Set(ref _busy, value); }
     public bool IsEmpty { get => _empty; set => Set(ref _empty, value); }
     public RelayCommand RefreshCommand { get; }
@@ -63,7 +67,7 @@ public sealed class HistoryVM : ObservableObject
     public HistoryVM(HistoryStore store)
     {
         _store = store;
-        foreach (var c in new[] { Cpu, Memory, Disk, Network, Gpu }) Charts.Add(c);
+        foreach (var c in new[] { Cpu, Memory, Disk, Network, Gpu, Power }) Charts.Add(c);
         RefreshCommand = new RelayCommand(Refresh);
         UnpinCommand = new RelayCommand(Unpin);
     }
@@ -112,6 +116,7 @@ public sealed class HistoryVM : ObservableObject
         Moment.Note = chart.Metric switch
         {
             "net" => "Per-app network use isn't tracked by Windows counters, so apps are ranked by CPU.",
+            "power" => "Per-app power isn't measured, so apps are ranked by CPU (the biggest driver of power draw).",
             "mem" => "Ranked by peak memory during this period.",
             "disk" => "Ranked by disk I/O during this period.",
             "gpu" => "Ranked by GPU use during this period.",
@@ -124,7 +129,7 @@ public sealed class HistoryVM : ObservableObject
 
         var secs = Math.Max(1, m.Seconds);
         var cpus = Environment.ProcessorCount;
-        var metric = chart.Metric == "net" ? "cpu" : chart.Metric;
+        var metric = chart.Metric is "net" or "power" ? "cpu" : chart.Metric;
         double Value(MomentApp a) => metric switch
         {
             "mem" => a.PeakMemory,
@@ -230,6 +235,20 @@ public sealed class HistoryVM : ObservableObject
         Network.Peak = recvVals.Count == 0 ? "—" : "↓ " + Fmt.Bits(recvVals.Max());
         Network.Hover = i => double.IsNaN(h.NetRecv[i]) ? $"{When(i)}\nNot recording" : $"{When(i)}\n↓ {Fmt.Bits(h.NetRecv[i])}  ·  ↑ {Fmt.Bits(h.NetSent[i])}";
         Network.Revision++;
+
+        Power.Series = new ArraySeries(h.Power);
+        Power.Series2 = new ArraySeries(h.PowerMax);
+        var pw = h.Power.Where(v => !double.IsNaN(v)).ToList();
+        var pwPeak = h.PowerMax.Where(v => !double.IsNaN(v)).DefaultIfEmpty(0).Max();
+        Power.Max = Math.Max(10, Math.Ceiling(pwPeak * 1.15 / 5) * 5);
+        Power.MaxLabel = $"{Power.Max:0} W";
+        Power.Average = pw.Count == 0 ? "—" : $"{pw.Average():0.0} W";
+        Power.Peak = pw.Count == 0 ? "—" : $"{pwPeak:0.0} W";
+        Power.Hover = i => double.IsNaN(h.Power[i]) ? $"{When(i)}\nNo power data"
+            : $"{When(i)}\nAvg {h.Power[i]:0.0} W  ·  peak {h.PowerMax[i]:0.0} W  ·  CPU {h.CpuW[i]:0.0} W" + (double.IsNaN(h.GpuW[i]) || h.GpuW[i] < 0.05 ? "" : $"  ·  GPU {h.GpuW[i]:0.0} W");
+        Power.Revision++;
+        Energy = h.EnergyWh >= 1000 ? $"{h.EnergyWh / 1000:0.00} kWh" : $"{h.EnergyWh:0.0} Wh";
+        AvgPower = pw.Count == 0 ? "—" : $"{pw.Average():0.0} W";
 
         var (avgCpu, _) = Stats(h.Cpu, h.CpuMax);
         var (avgMem, _) = Stats(h.Mem, h.MemMax);

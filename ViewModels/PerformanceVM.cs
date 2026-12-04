@@ -313,6 +313,70 @@ public sealed class LiveMoment
     }
 }
 
+public sealed class PowerVM : DeviceVM
+{
+    readonly RingBuffer _cpu = new(Capacity);
+    string _now = "", _cpuText = "—", _coresText = "—", _gpuText = "—", _battery = "—", _source = "", _energy = "", _avg = "", _peak = "", _maxLabel = "";
+    double _energyWh, _sum, _peakW;
+    long _n;
+
+    public override RingBuffer? Series2 => _cpu;
+    public ObservableCollection<MiniChartVM> Parts { get; } = [];
+    public string Now { get => _now; set => Set(ref _now, value); }
+    public string CpuPackage { get => _cpuText; set => Set(ref _cpuText, value); }
+    public string CpuCores { get => _coresText; set => Set(ref _coresText, value); }
+    public string Gpu { get => _gpuText; set => Set(ref _gpuText, value); }
+    public string Battery { get => _battery; set => Set(ref _battery, value); }
+    public string Source { get => _source; set => Set(ref _source, value); }
+    public string Energy { get => _energy; set => Set(ref _energy, value); }
+    public string Average { get => _avg; set => Set(ref _avg, value); }
+    public string PeakText { get => _peak; set => Set(ref _peak, value); }
+    public string MaxLabel { get => _maxLabel; set => Set(ref _maxLabel, value); }
+
+    static string W(double? w) => w is { } v ? $"{v:0.0} W" : "—";
+
+    public void Update(PowerSample p, double interval)
+    {
+        Series.Add(p.TotalW);
+        _cpu.Add(p.CpuPackageW ?? double.NaN);
+        Title = "Power";
+        Subtitle = p.HasBattery ? (p.OnAc ? "Plugged in" : "On battery") + (p.BatteryPercent is { } bp ? $"  ·  {bp:0}%" : "") : "Desktop";
+        Summary = $"{p.TotalW:0.0} W";
+        Now = $"{p.TotalW:0.0} W";
+        CpuPackage = W(p.CpuPackageW);
+        CpuCores = W(p.CpuCoresW);
+        Gpu = p.GpuW is { } g ? $"{g:0.0} W" : "Idle / asleep";
+        Battery = !p.HasBattery ? "No battery"
+            : p.BatteryRateW is { } r && Math.Abs(r) > 0.1 ? (r > 0 ? $"Charging at {r:0.0} W" : $"Discharging at {-r:0.0} W")
+            : p.OnAc ? "Plugged in, not charging" : "—";
+        if (p.BatteryPercent is { } pct) Battery += $"  ({pct:0}%)";
+        Source = p.Source;
+        _energyWh += p.TotalW * interval / 3600;
+        _sum += p.TotalW; _n++;
+        _peakW = Math.Max(_peakW, p.TotalW);
+        Energy = _energyWh >= 1000 ? $"{_energyWh / 1000:0.00} kWh" : $"{_energyWh:0.00} Wh";
+        Average = $"{_sum / _n:0.0} W";
+        PeakText = $"{_peakW:0.0} W";
+        Max = NiceMax(Math.Max(Series.MaxOfLast(Points), 1), 10);
+        MaxLabel = $"{Max:0} W";
+
+        void Part(string label, double? v)
+        {
+            var part = Parts.FirstOrDefault(x => x.Label == label);
+            if (part == null) Parts.Add(part = new MiniChartVM { Label = label });
+            part.Series.Add(v ?? double.NaN);
+            part.Value = v is { } x ? $"{x:0.0} W" : "—";
+            part.Max = NiceMax(Math.Max(part.Series.MaxOfLast(Points), 1), 5);
+            part.Revision++;
+        }
+        Part("CPU package", p.CpuPackageW);
+        Part("CPU cores", p.CpuCoresW);
+        Part(p.GpuName.Length > 0 ? p.GpuName : "NVIDIA GPU", p.GpuW);
+        if (p.HasBattery) Part("Battery discharge", p.BatteryRateW is < 0 ? -p.BatteryRateW : 0);
+        Revision++;
+    }
+}
+
 public sealed class PerformanceVM : ObservableObject
 {
     readonly LiveMoment?[] _moments = new LiveMoment?[DeviceVM.Capacity];
@@ -351,8 +415,12 @@ public sealed class PerformanceVM : ObservableObject
             .OrderByDescending(x => x.v).Take(6).ToList();
         var sb = new System.Text.StringBuilder();
         sb.Append(m.Time.ToString("HH:mm:ss")).Append("  ·  ").Append(valueLine);
-        if (d is NetVM) sb.Append("\nTop apps by CPU (per-app network isn't tracked):");
-        else sb.Append(top.Count == 0 ? "\nNo app activity" : "\nTop apps:");
+        sb.Append(d switch
+        {
+            NetVM => "\nTop apps by CPU (per-app network isn't tracked):",
+            PowerVM => "\nTop apps by CPU (per-app power isn't measured):",
+            _ => top.Count == 0 ? "\nNo app activity" : "\nTop apps:",
+        });
         foreach (var (name, v) in top)
             sb.Append("\n  ").Append(F(v).PadRight(9)).Append(name.Length > 34 ? name[..33] + "…" : name);
         return sb.ToString();
@@ -367,6 +435,7 @@ public sealed class PerformanceVM : ObservableObject
             DiskVM k => i => Describe(k, k.Series, i, $"Active {k.Series[i]:0}%  ·  R {Fmt.Rate(k.ReadSeries[i])}  W {Fmt.Rate(k.WriteSeries[i])}"),
             NetVM n => i => Describe(n, n.Series, i, $"↓ {Fmt.Bits(n.Series[i])}  ↑ {Fmt.Bits(n.Series2![i])}"),
             GpuVM g => i => Describe(g, g.Series, i, $"GPU {g.Series[i]:0}%"),
+            PowerVM w => i => Describe(w, w.Series, i, $"{w.Series[i]:0.0} W total  ·  CPU {w.Series2![i]:0.0} W"),
             _ => null,
         };
     }
@@ -398,9 +467,20 @@ public sealed class PerformanceVM : ObservableObject
 
     public int Points => _points;
 
+    PowerVM? _power;
+
     public void Update(Snapshot s)
     {
         AddMoment(LiveMoment.From(s));
+        if (_power == null && s.Power.Available)
+        {
+            _power = new PowerVM { Id = "power", Accent = Palette.Get("PowerBrush") };
+            _power.Interval = _interval;
+            _power.Points = _points;
+            AttachHover(_power);
+            Devices.Add(_power);
+        }
+        _power?.Update(s.Power, s.Interval);
         Cpu.Update(s.Cpu);
         Memory.Update(s.Mem);
         Sync("disk", s.Disks, d => d.Id, d => new DiskVM { Id = "disk:" + d.Id, Accent = Palette.Get("DiskBrush") }, (vm, d) => ((DiskVM)vm).Update(d));
@@ -416,7 +496,7 @@ public sealed class PerformanceVM : ObservableObject
             if (SelectedDevice == stale) SelectedDevice = Cpu;
             Devices.Remove(stale);
         }
-        string[] order = ["cpu", "mem", "disk", "net", "gpu"];
+        string[] order = ["cpu", "mem", "disk", "net", "gpu", "power"];
         foreach (var item in items)
         {
             var key = kind + ":" + id(item);

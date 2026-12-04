@@ -306,6 +306,70 @@
                 </Grid>
             </StackPanel>
         </DataTemplate>
+        <!-- ================= Power ================= -->
+        <DataTemplate DataType="{x:Type vm:PowerVM}">
+            <StackPanel>
+                <DockPanel>
+                    <TextBlock Text="Power" Style="{StaticResource H1}"/>
+                    <TextBlock Text="{Binding Source}" Style="{StaticResource DeviceName}"/>
+                </DockPanel>
+                <DockPanel Margin="0,16,0,6">
+                    <TextBlock Text="{Binding MaxLabel}" DockPanel.Dock="Right" Style="{StaticResource Caption}"/>
+                    <TextBlock Style="{StaticResource Caption}">
+                        <Run Text="Power draw"/> <Run Text="  — solid: total · dashed: CPU package" Foreground="{StaticResource Text3}"/>
+                    </TextBlock>
+                </DockPanel>
+                <Border Style="{StaticResource ChartFrame}" Height="260">
+                    <c:LineChart Series="{Binding Series}" Series2="{Binding Series2}" Maximum="{Binding Max}" Points="{Binding Points}" Stroke="{Binding Accent}"
+                                 Revision="{Binding Revision}" HoverFormatter="{Binding Hover}" Cursor="Cross"/>
+                </Border>
+                <DockPanel Margin="0,4,0,0">
+                    <TextBlock Text="0 W" DockPanel.Dock="Right" Style="{StaticResource Muted}"/>
+                    <TextBlock Text="{Binding WindowText}" Style="{StaticResource Muted}"/>
+                </DockPanel>
+                <ItemsControl ItemsSource="{Binding Parts}" Margin="-4,10,-4,0">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="2"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Margin="4,4,4,6">
+                                <DockPanel Margin="0,0,0,5">
+                                    <TextBlock Text="{Binding Value}" DockPanel.Dock="Right" Style="{StaticResource Caption}"/>
+                                    <TextBlock Text="{Binding Label}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis"/>
+                                </DockPanel>
+                                <Border Style="{StaticResource ChartFrame}" Height="80">
+                                    <c:LineChart Series="{Binding Series}" Maximum="{Binding Max}" Stroke="{StaticResource PowerBrush}" GridColumns="6" GridRows="2"
+                                                 Points="{Binding DataContext.Points, RelativeSource={RelativeSource AncestorType=ItemsControl}}" Revision="{Binding Revision}"/>
+                                </Border>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Grid Margin="0,18,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="360"/>
+                    </Grid.ColumnDefinitions>
+                    <WrapPanel>
+                        <c:Stat Label="Current" Value="{Binding Now}"/>
+                        <c:Stat Label="Average (session)" Value="{Binding Average}"/>
+                        <c:Stat Label="Peak (session)" Value="{Binding PeakText}"/>
+                        <c:Stat Label="Energy used (session)" Value="{Binding Energy}"/>
+                    </WrapPanel>
+                    <StackPanel Grid.Column="1">
+                        <c:Kv Key="CPU package" Value="{Binding CpuPackage}"/>
+                        <c:Kv Key="CPU cores" Value="{Binding CpuCores}"/>
+                        <c:Kv Key="NVIDIA GPU" Value="{Binding Gpu}"/>
+                        <c:Kv Key="Battery" Value="{Binding Battery}"/>
+                        <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,6,0,0"
+                                   Text="On battery, the total is the whole laptop's draw (battery discharge rate). Plugged in, it's the measured parts: CPU package (includes the integrated GPU) plus the NVIDIA GPU. The NVIDIA GPU is only read while it's awake."/>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </DataTemplate>
     </UserControl.Resources>
 
     <Grid>
