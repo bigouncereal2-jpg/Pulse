@@ -10,6 +10,8 @@ public interface ISeries
 {
     int Count { get; }
     double this[int index] { get; }
+    /// <summary>Total samples ever added (keeps growing after the buffer wraps).</summary>
+    long Total { get; }
 }
 
 /// <summary>Fixed-capacity ring buffer used for live charts.</summary>
@@ -18,11 +20,13 @@ public sealed class RingBuffer(int capacity) : ISeries
     readonly double[] _data = new double[capacity];
     int _start;
     public int Count { get; private set; }
+    public long Total { get; private set; }
     public double this[int index] => _data[(_start + index) % _data.Length];
     public double Last => Count == 0 ? 0 : this[Count - 1];
 
     public void Add(double v)
     {
+        Total++;
         if (Count < _data.Length) _data[(_start + Count++) % _data.Length] = v;
         else { _data[_start] = v; _start = (_start + 1) % _data.Length; }
     }
@@ -38,6 +42,7 @@ public sealed class RingBuffer(int capacity) : ISeries
 public sealed class ArraySeries(double[] data) : ISeries
 {
     public int Count => data.Length;
+    public long Total => data.Length;
     public double this[int index] => data[index];
 }
 
@@ -80,6 +85,17 @@ public sealed class LineChart : FrameworkElement
     /// <summary>Raised with the data index that was clicked.</summary>
     public event EventHandler<int>? PointClicked;
     int _hoverIndex = -1;
+    long? _freezeTotal;
+
+    /// <summary>Live charts freeze while the cursor is over them so the hovered point doesn't scroll away.</summary>
+    bool Freezable => HoverFormatter != null && Series is RingBuffer;
+
+    protected override void OnMouseEnter(MouseEventArgs e)
+    {
+        if (Freezable) _freezeTotal = Series!.Total;
+    }
+
+    int Lag(ISeries s) => _freezeTotal is long f ? (int)Math.Clamp(s.Total - f, 0, Math.Max(0, s.Count - 2)) : 0;
 
     Point? _mouse;
     static readonly Dictionary<Color, (Pen grid, Pen border, Brush fill)> Cache = [];
@@ -96,6 +112,7 @@ public sealed class LineChart : FrameworkElement
     protected override void OnMouseLeave(MouseEventArgs e)
     {
         _mouse = null;
+        _freezeTotal = null;
         if (_hoverIndex != -1) { _hoverIndex = -1; HoverIndexChanged?.Invoke(this, -1); }
         InvalidateVisual();
     }
@@ -159,14 +176,23 @@ public sealed class LineChart : FrameworkElement
 
         if (ShowGrid) dc.DrawRectangle(null, borderPen, new Rect(0.5, 0.5, w - 1, h - 1));
         DrawPinned(dc, w, h, max, color);
+        if (_freezeTotal != null)
+        {
+            var tag = new FormattedText("❚❚ Paused", CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
+                new Typeface("Segoe UI"), 10.5, new SolidColorBrush(Color.FromArgb(200, color.R, color.G, color.B)), VisualTreeHelper.GetDpi(this).PixelsPerDip);
+            var box = new Rect(6, h - tag.Height - 10, tag.Width + 12, tag.Height + 4);
+            dc.DrawRoundedRectangle(new SolidColorBrush(Color.FromArgb(200, 20, 23, 30)), null, box, 4, 4);
+            dc.DrawText(tag, new Point(box.X + 6, box.Y + 2));
+        }
         DrawHover(dc, w, h, max, color);
     }
 
     (int start, int count, double step) Layout(ISeries s, double w)
     {
         var n = Math.Max(2, Points > 0 ? Points : s.Count);
-        var count = Math.Min(s.Count, n);
-        return (s.Count - count, count, w / (n - 1));
+        var avail = s.Count - Lag(s);
+        var count = Math.Min(avail, n);
+        return (avail - count, count, w / (n - 1));
     }
 
     void DrawSeries(DrawingContext dc, ISeries? s, Pen pen, Brush? fill, double w, double h, double max)
