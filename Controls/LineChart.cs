@@ -134,9 +134,10 @@ public sealed class LineChart : FrameworkElement
     static (Pen grid, Pen border, Brush fill) Styles(Color c)
     {
         if (Cache.TryGetValue(c, out var s)) return s;
-        var grid = new Pen(new SolidColorBrush(Color.FromArgb(26, c.R, c.G, c.B)), 1);
-        var border = new Pen(new SolidColorBrush(Color.FromArgb(90, c.R, c.G, c.B)), 1);
-        var fill = new LinearGradientBrush(Color.FromArgb(90, c.R, c.G, c.B), Color.FromArgb(10, c.R, c.G, c.B), 90);
+        // Engraved scale: neutral hairlines, so the only color on the glass is the trace itself.
+        var grid = new Pen(new SolidColorBrush(Color.FromArgb(14, 237, 237, 237)), 1);
+        var border = new Pen(new SolidColorBrush(Color.FromArgb(28, 237, 237, 237)), 1);
+        var fill = new LinearGradientBrush(Color.FromArgb(56, c.R, c.G, c.B), Color.FromArgb(4, c.R, c.G, c.B), 90);
         grid.Freeze(); border.Freeze(); fill.Freeze();
         return Cache[c] = (grid, border, fill);
     }
@@ -173,16 +174,17 @@ public sealed class LineChart : FrameworkElement
             DrawSeries(dc, Series2, dashed, null, w, h, max);
         }
         DrawSeries(dc, Series, pen, Fill ? fill : null, w, h, max);
+        DrawTraceHead(dc, w, h, max);
 
         if (ShowGrid) dc.DrawRectangle(null, borderPen, new Rect(0.5, 0.5, w - 1, h - 1));
         DrawPinned(dc, w, h, max, color);
         if (_freezeTotal != null)
         {
             var tag = new FormattedText("❚❚ Paused", CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
-                new Typeface("Segoe UI"), 10.5, new SolidColorBrush(Color.FromArgb(200, color.R, color.G, color.B)), VisualTreeHelper.GetDpi(this).PixelsPerDip);
-            var box = new Rect(6, h - tag.Height - 10, tag.Width + 12, tag.Height + 4);
-            dc.DrawRoundedRectangle(new SolidColorBrush(Color.FromArgb(200, 20, 23, 30)), null, box, 4, 4);
-            dc.DrawText(tag, new Point(box.X + 6, box.Y + 2));
+                new Typeface("Cascadia Mono, Consolas"), 11, new SolidColorBrush(Color.FromRgb(161, 161, 166)), VisualTreeHelper.GetDpi(this).PixelsPerDip);
+            var box = new Rect(8, h - tag.Height - 16, tag.Width + 16, tag.Height + 8);
+            dc.DrawRoundedRectangle(new SolidColorBrush(Color.FromArgb(230, 35, 35, 37)), null, box, 4, 4);
+            dc.DrawText(tag, new Point(box.X + 8, box.Y + 4));
         }
         DrawHover(dc, w, h, max, color);
     }
@@ -238,6 +240,17 @@ public sealed class LineChart : FrameworkElement
         dc.DrawGeometry(null, pen, line);
     }
 
+    /// <summary>Signature: a small beam dot on the newest sample of a live trace.</summary>
+    void DrawTraceHead(DrawingContext dc, double w, double h, double max)
+    {
+        if (_freezeTotal != null || Series is not RingBuffer { Count: > 1 } s) return;
+        var v = s[s.Count - 1];
+        if (double.IsNaN(v)) return;
+        var y = h - Math.Clamp(v / max, 0, 1) * (h - 2) - 1;
+        var r = Math.Max(2, StrokeThickness + 0.8);
+        dc.DrawEllipse(Stroke, null, new Point(w - r, y), r, r);
+    }
+
     void DrawPinned(DrawingContext dc, double w, double h, double max, Color color)
     {
         if (PinnedIndex < 0 || Series is not { Count: > 0 } s || PinnedIndex >= s.Count) return;
@@ -260,22 +273,22 @@ public sealed class LineChart : FrameworkElement
         var j = (int)Math.Round((m.X - first) / step);
         if (j < 0 || j >= count) return;
         var x = first + j * step;
-        var guide = new Pen(new SolidColorBrush(Color.FromArgb(140, 255, 255, 255)), 1) { DashStyle = DashStyles.Dot };
+        var guide = new Pen(new SolidColorBrush(Color.FromArgb(90, 237, 237, 237)), 1) { DashStyle = DashStyles.Dot };
         dc.DrawLine(guide, new Point(Math.Round(x) + 0.5, 0), new Point(Math.Round(x) + 0.5, h));
         var v = s[start + j];
         if (!double.IsNaN(v))
         {
             var y = h - Math.Clamp(v / max, 0, 1) * (h - 2) - 1;
-            dc.DrawEllipse(new SolidColorBrush(color), new Pen(Brushes.White, 1.5), new Point(x, y), 4, 4);
+            dc.DrawEllipse(new SolidColorBrush(color), new Pen(new SolidColorBrush(Color.FromRgb(20, 20, 21)), 2), new Point(x, y), 4, 4);
         }
         var text = new FormattedText(HoverFormatter(start + j), CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
-            new Typeface("Segoe UI"), 12, Brushes.White, VisualTreeHelper.GetDpi(this).PixelsPerDip);
-        var bw = text.Width + 16;
-        var bh = text.Height + 10;
+            new Typeface("Cascadia Mono, Consolas"), 11.5, new SolidColorBrush(Color.FromRgb(237, 237, 237)), VisualTreeHelper.GetDpi(this).PixelsPerDip);
+        var bw = text.Width + 24;
+        var bh = text.Height + 16;
         var bx = x + 10 + bw > w ? x - 10 - bw : x + 10;
         var box = new Rect(Math.Max(0, bx), 6, bw, bh);
-        dc.DrawRoundedRectangle(new SolidColorBrush(Color.FromArgb(235, 24, 28, 36)), new Pen(new SolidColorBrush(Color.FromArgb(120, color.R, color.G, color.B)), 1), box, 6, 6);
-        dc.DrawText(text, new Point(box.X + 8, box.Y + 5));
+        dc.DrawRoundedRectangle(new SolidColorBrush(Color.FromArgb(240, 35, 35, 37)), new Pen(new SolidColorBrush(Color.FromArgb(36, 237, 237, 237)), 1), box, 8, 8);
+        dc.DrawText(text, new Point(box.X + 12, box.Y + 8));
     }
 }
 

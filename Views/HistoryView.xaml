@@ -8,11 +8,11 @@
         <ColumnDefinition Width="340"/>
     </Grid.ColumnDefinitions>
     <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
-        <StackPanel Margin="22,18,14,24">
+        <StackPanel Margin="24,16,16,24">
             <DockPanel>
                 <StackPanel>
                     <TextBlock Text="Usage history" Style="{StaticResource H1}"/>
-                    <TextBlock Text="{Binding Since}" Style="{StaticResource Caption}" Margin="0,3,0,0"/>
+                    <TextBlock Text="{Binding Since}" Style="{StaticResource Caption}" Margin="0,4,0,0"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                     <Border Style="{StaticResource SegmentHost}">
@@ -24,78 +24,71 @@
                             <RadioButton Style="{StaticResource Segment}" GroupName="hr" Content="30 days" IsChecked="{Binding Range, Converter={StaticResource Eq}, ConverterParameter=30d}"/>
                         </StackPanel>
                     </Border>
-                    <Button Style="{StaticResource Ghost}" Margin="8,0,0,0" Command="{Binding RefreshCommand}" ToolTip="Refresh" Padding="9,7">
+                    <Button Style="{StaticResource Ghost}" Margin="8,0,0,0" Command="{Binding RefreshCommand}" ToolTip="Refresh" Padding="8,8">
                         <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="13"/>
                     </Button>
                 </StackPanel>
             </DockPanel>
 
-            <!-- Summary -->
-            <UniformGrid Columns="3" Margin="-5,18,-5,0">
-                <Border Style="{StaticResource Card}" Margin="5">
-                    <c:Stat Label="Time recorded" Value="{Binding Recorded}" Margin="0"/>
-                </Border>
-                <Border Style="{StaticResource Card}" Margin="5">
-                    <c:Stat Label="Average CPU · Memory" Margin="0">
-                        <c:Stat.Value>
-                            <MultiBinding StringFormat="{}{0}  ·  {1}">
-                                <Binding Path="AvgCpu"/>
-                                <Binding Path="AvgMem"/>
-                            </MultiBinding>
-                        </c:Stat.Value>
-                    </c:Stat>
-                </Border>
-                <Border Style="{StaticResource Card}" Margin="5">
-                    <c:Stat Label="Network data" Value="{Binding NetworkTotal}" Margin="0"/>
-                </Border>
-                <Border Style="{StaticResource Card}" Margin="5">
-                    <c:Stat Label="Disk data" Value="{Binding DiskTotal}" Margin="0"/>
-                </Border>
-                <Border Style="{StaticResource Card}" Margin="5">
-                    <c:Stat Label="Energy used" Value="{Binding Energy}" Margin="0"/>
-                </Border>
-                <Border Style="{StaticResource Card}" Margin="5">
-                    <c:Stat Label="Average power" Value="{Binding AvgPower}" Margin="0"/>
-                </Border>
-            </UniformGrid>
+            <!-- Summary readout: one strip of figures -->
+            <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition/>
+                        <ColumnDefinition/>
+                        <ColumnDefinition/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <c:Stat Label="Time recorded" Value="{Binding Recorded}" FontSize="20"/>
+                    <c:Stat Grid.Column="1" Label="Average CPU" Value="{Binding AvgCpu}" FontSize="20"/>
+                    <c:Stat Grid.Column="2" Label="Average memory" Value="{Binding AvgMem}" FontSize="20"/>
+                    <c:Stat Grid.Column="3" Label="Energy used" Value="{Binding Energy}" FontSize="20"/>
+                    <c:Stat Grid.Row="1" Grid.ColumnSpan="2" Label="Network" Value="{Binding NetworkTotal}" FontSize="20" Margin="0,0,32,0"/>
+                    <c:Stat Grid.Row="1" Grid.Column="2" Grid.ColumnSpan="2" Label="Disk" Value="{Binding DiskTotal}" FontSize="20" Margin="0,0,32,0"/>
+                </Grid>
+            </Border>
 
-            <Border Style="{StaticResource Card}" Margin="0,10,0,0" Visibility="{Binding IsEmpty, Converter={StaticResource BoolVis}}">
+            <Border Style="{StaticResource Card}" Margin="0,8,0,0" Visibility="{Binding IsEmpty, Converter={StaticResource BoolVis}}">
                 <TextBlock TextWrapping="Wrap" Style="{StaticResource Caption}"
                            Text="Nothing recorded in this period yet. Pulse saves a data point every minute while it's running. Keep it in the tray (Settings → Close to tray, Start with Windows) to build a full history."/>
             </Border>
 
             <!-- Charts -->
-            <ItemsControl ItemsSource="{Binding Charts}" Margin="0,10,0,0">
+            <ItemsControl ItemsSource="{Binding Charts}" Margin="0,8,0,0">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border Style="{StaticResource Card}" Margin="0,0,0,10">
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,8">
                             <StackPanel>
-                                <DockPanel Margin="0,0,0,10">
+                                <DockPanel Margin="0,0,0,8">
                                     <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
                                         <TextBlock Style="{StaticResource Caption}" VerticalAlignment="Center">
-                                            <Run Text="Average"/> <Run Text="{Binding Average, Mode=OneWay}" Foreground="{StaticResource Text}" FontWeight="SemiBold"/>
+                                            <Run Text="Average"/> <Run Text="{Binding Average, Mode=OneWay}" Foreground="{StaticResource Text}" FontFamily="{StaticResource MonoFont}"/>
                                         </TextBlock>
-                                        <TextBlock Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="18,0,0,0">
-                                            <Run Text="Peak"/> <Run Text="{Binding Peak, Mode=OneWay}" Foreground="{StaticResource Text}" FontWeight="SemiBold"/>
+                                        <TextBlock Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="16,0,0,0">
+                                            <Run Text="Peak"/> <Run Text="{Binding Peak, Mode=OneWay}" Foreground="{StaticResource Text}" FontFamily="{StaticResource MonoFont}"/>
                                         </TextBlock>
                                     </StackPanel>
                                     <Ellipse Width="9" Height="9" Fill="{Binding Accent}" VerticalAlignment="Center"/>
-                                    <TextBlock Text="{Binding Title}" Style="{StaticResource H2}" Margin="9,0,0,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding Title}" Style="{StaticResource H2}" Margin="8,0,0,0" VerticalAlignment="Center"/>
                                     <TextBlock Text="{Binding Legend}" Style="{StaticResource Muted}" Margin="12,0,0,0" VerticalAlignment="Center"/>
                                 </DockPanel>
                                 <Grid>
-                                    <Border Background="{StaticResource Bg}" CornerRadius="4" Height="150">
+                                    <Border Background="{StaticResource Bg}" CornerRadius="4" Height="{Binding ChartHeight}">
                                         <c:LineChart Series="{Binding Series}" Series2="{Binding Series2}" Maximum="{Binding Max}" Stroke="{Binding Accent}"
                                                      Revision="{Binding Revision}" HoverFormatter="{Binding Hover}" GridColumns="12" Cursor="Hand"
                                                      PinnedIndex="{Binding DataContext.PinnedIndex, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                      HoverIndexChanged="Chart_HoverIndexChanged" PointClicked="Chart_PointClicked"/>
                                     </Border>
-                                    <TextBlock Text="{Binding MaxLabel}" Style="{StaticResource Muted}" FontSize="10.5" Margin="6,3" HorizontalAlignment="Right" VerticalAlignment="Top" IsHitTestVisible="False"/>
+                                    <TextBlock Text="{Binding MaxLabel}" Style="{StaticResource Mono}" FontSize="11" Margin="8,4" HorizontalAlignment="Right" VerticalAlignment="Top" IsHitTestVisible="False"/>
                                 </Grid>
-                                <Grid Margin="0,5,0,0">
-                                    <TextBlock Text="{Binding DataContext.StartLabel, RelativeSource={RelativeSource AncestorType=ItemsControl}}" Style="{StaticResource Muted}" FontSize="11"/>
-                                    <TextBlock Text="{Binding DataContext.MidLabel, RelativeSource={RelativeSource AncestorType=ItemsControl}}" Style="{StaticResource Muted}" FontSize="11" HorizontalAlignment="Center"/>
-                                    <TextBlock Text="Now" Style="{StaticResource Muted}" FontSize="11" HorizontalAlignment="Right"/>
+                                <Grid Margin="0,4,0,0">
+                                    <TextBlock Text="{Binding DataContext.StartLabel, RelativeSource={RelativeSource AncestorType=ItemsControl}}" Style="{StaticResource Mono}" FontSize="11"/>
+                                    <TextBlock Text="{Binding DataContext.MidLabel, RelativeSource={RelativeSource AncestorType=ItemsControl}}" Style="{StaticResource Mono}" FontSize="11" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="Now" Style="{StaticResource Mono}" FontSize="11" HorizontalAlignment="Right"/>
                                 </Grid>
                             </StackPanel>
                         </Border>
@@ -106,35 +99,36 @@
     </ScrollViewer>
 
     <!-- Apps at the hovered / pinned moment -->
-    <Border Grid.Column="1" Style="{StaticResource Card}" Margin="0,18,22,18" Padding="0" DataContext="{Binding Moment}">
+    <Border Grid.Column="1" Style="{StaticResource Card}" Margin="0,16,24,16" Padding="0" DataContext="{Binding Moment}">
         <DockPanel>
-            <Border DockPanel.Dock="Top" Height="3" CornerRadius="10,10,0,0" Background="{Binding Accent}"/>
             <StackPanel DockPanel.Dock="Top" Margin="16,12,16,12">
                 <DockPanel>
-                    <Button DockPanel.Dock="Right" Style="{StaticResource Ghost}" Padding="9,3" VerticalAlignment="Top"
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Ghost}" Padding="8,4" VerticalAlignment="Top"
                             Command="{Binding DataContext.UnpinCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                             Visibility="{Binding IsPinned, Converter={StaticResource BoolVis}}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE77A;" Style="{StaticResource Icon}" FontSize="11"/>
-                            <TextBlock Text="Unpin" Margin="6,0,0,0" FontSize="12"/>
+                            <TextBlock Text="Unpin" Margin="8,0,0,0" FontSize="12"/>
                         </StackPanel>
                     </Button>
                     <TextBlock Text="&#xE718;" Style="{StaticResource Icon}" FontSize="13" Margin="0,0,8,0" Foreground="{Binding Accent}"
                                Visibility="{Binding IsPinned, Converter={StaticResource BoolVis}}"/>
+                    <Ellipse Width="8" Height="8" Fill="{Binding Accent}" VerticalAlignment="Center" Margin="0,0,8,0"
+                             Visibility="{Binding Accent, Converter={StaticResource NullVis}}"/>
                     <TextBlock Text="{Binding Title}" Style="{StaticResource H2}" TextWrapping="Wrap"/>
                 </DockPanel>
-                <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,0"/>
-                <TextBlock Text="{Binding Note}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,6,0,0"
+                <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                <TextBlock Text="{Binding Note}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,8,0,0"
                            Visibility="{Binding Note, Converter={StaticResource NullVis}}"/>
             </StackPanel>
             <Border DockPanel.Dock="Top" Height="1" Background="{StaticResource Line}"/>
             <Grid>
                 <TextBlock Text="{Binding Empty}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="16"
                            Visibility="{Binding Empty, Converter={StaticResource NullVis}}"/>
-                <ListBox ItemsSource="{Binding Apps}" Style="{StaticResource PlainList}" ItemContainerStyle="{StaticResource RowItem}" Margin="8,6,4,8">
+                <ListBox ItemsSource="{Binding Apps}" Style="{StaticResource PlainList}" ItemContainerStyle="{StaticResource RowItem}" Margin="8,8,4,8">
                     <ListBox.ItemTemplate>
                         <DataTemplate>
-                            <Grid Margin="8,7,10,7">
+                            <Grid Margin="8,8,8,8">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="28"/>
                                     <ColumnDefinition Width="*"/>
@@ -148,8 +142,8 @@
                                 </Grid>
                                 <StackPanel Grid.Column="1">
                                     <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip="{Binding ImageName}"/>
-                                    <TextBlock Text="{Binding Details}" Style="{StaticResource Muted}" FontSize="11" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
-                                    <Border Height="3" CornerRadius="2" Background="{StaticResource Surface3}" Margin="0,6,0,0">
+                                    <TextBlock Text="{Binding Details}" Style="{StaticResource Mono}" FontSize="11" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                                    <Border Height="3" CornerRadius="2" Background="{StaticResource Surface3}" Margin="0,8,0,0">
                                         <Border CornerRadius="2" Background="{Binding Accent}" RenderTransformOrigin="0,0.5">
                                             <Border.RenderTransform>
                                                 <ScaleTransform ScaleX="{Binding Share}"/>
@@ -157,7 +151,7 @@
                                         </Border>
                                     </Border>
                                 </StackPanel>
-                                <TextBlock Grid.Column="2" Text="{Binding Primary}" FontWeight="SemiBold" Margin="12,0,0,0" VerticalAlignment="Top"/>
+                                <TextBlock Grid.Column="2" Text="{Binding Primary}" FontFamily="{StaticResource MonoFont}" FontSize="12" Margin="12,0,0,0" VerticalAlignment="Top"/>
                             </Grid>
                         </DataTemplate>
                     </ListBox.ItemTemplate>

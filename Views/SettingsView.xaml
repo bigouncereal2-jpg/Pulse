@@ -17,10 +17,10 @@
     </UserControl.Resources>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
-        <StackPanel Margin="22,18,28,24" MaxWidth="860" HorizontalAlignment="Left">
+        <StackPanel Margin="24,16,28,24" MaxWidth="860" HorizontalAlignment="Left">
             <TextBlock Text="Settings" Style="{StaticResource H1}" Margin="0,0,0,16"/>
 
-            <TextBlock Text="MONITORING" Style="{StaticResource Muted}" FontSize="11" Margin="2,0,0,8"/>
+            <TextBlock Text="Monitoring" Style="{StaticResource Caption}" FontSize="13" Margin="2,0,0,8"/>
             <Border Style="{StaticResource Card}">
                 <StackPanel>
                     <DockPanel Style="{StaticResource Row}">
@@ -55,7 +55,7 @@
                 </StackPanel>
             </Border>
 
-            <TextBlock Text="HISTORY" Style="{StaticResource Muted}" FontSize="11" Margin="2,20,0,8"/>
+            <TextBlock Text="History" Style="{StaticResource Caption}" FontSize="13" Margin="2,20,0,8"/>
             <Border Style="{StaticResource Card}">
                 <StackPanel>
                     <DockPanel Style="{StaticResource Row}">
@@ -87,7 +87,7 @@
                         </StackPanel>
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Style="{StaticResource RowTitle}">
-                                <Run Text="History database"/> <Run Text="{Binding DbSize, Mode=OneWay}" Foreground="{StaticResource Text2}"/>
+                                <Run Text="History database"/> <Run Text="{Binding DbSize, Mode=OneWay}" Foreground="{StaticResource Text3}" FontFamily="{StaticResource MonoFont}" FontSize="12"/>
                             </TextBlock>
                             <TextBlock Text="{Binding DataFolder}" Style="{StaticResource Muted}" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
@@ -95,7 +95,7 @@
                 </StackPanel>
             </Border>
 
-            <TextBlock Text="BEHAVIOR" Style="{StaticResource Muted}" FontSize="11" Margin="2,20,0,8"/>
+            <TextBlock Text="Behavior" Style="{StaticResource Caption}" FontSize="13" Margin="2,20,0,8"/>
             <Border Style="{StaticResource Card}">
                 <StackPanel>
                     <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding CloseToTray}" Margin="0,8">
@@ -121,7 +121,7 @@
                 </StackPanel>
             </Border>
 
-            <TextBlock Style="{StaticResource Muted}" Margin="2,18,0,0" TextWrapping="Wrap"
+            <TextBlock Style="{StaticResource Muted}" Margin="2,16,0,0" TextWrapping="Wrap"
                        Text="Pulse 1.0 · Metrics come from Windows performance counters (the same sources Task Manager uses). Run as administrator to end elevated or system processes."/>
         </StackPanel>
     </ScrollViewer>

@@ -5,8 +5,9 @@
         <Style x:Key="Cell" TargetType="TextBlock">
             <Setter Property="HorizontalAlignment" Value="Right"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="Margin" Value="0,0,10,0"/>
-            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Margin" Value="0,0,12,0"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontFamily" Value="{StaticResource MonoFont}"/>
         </Style>
         <Style x:Key="Hdr" TargetType="TextBlock">
             <Setter Property="FontSize" Value="11.5"/>
@@ -14,7 +15,7 @@
         </Style>
     </UserControl.Resources>
 
-    <Grid Margin="22,18,22,12">
+    <Grid Margin="24,16,24,12">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -33,14 +34,14 @@
                         <RadioButton Style="{StaticResource Segment}" GroupName="ar" Content="All time" IsChecked="{Binding Range, Converter={StaticResource Eq}, ConverterParameter=all}"/>
                     </StackPanel>
                 </Border>
-                <Button Style="{StaticResource Ghost}" Margin="8,0,0,0" Command="{Binding RefreshCommand}" ToolTip="Refresh" Padding="9,7">
+                <Button Style="{StaticResource Ghost}" Margin="8,0,0,0" Command="{Binding RefreshCommand}" ToolTip="Refresh" Padding="8,8">
                     <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="13"/>
                 </Button>
             </StackPanel>
         </DockPanel>
-        <TextBlock Grid.Row="1" Text="{Binding Summary}" Style="{StaticResource Caption}" Margin="0,6,0,14" TextWrapping="Wrap"/>
+        <TextBlock Grid.Row="1" Text="{Binding Summary}" Style="{StaticResource Caption}" Margin="0,8,0,16" TextWrapping="Wrap"/>
 
-        <Border Grid.Row="2" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="0,0,10,6">
+        <Border Grid.Row="2" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="0,0,8,8">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -74,7 +75,7 @@
         <ListBox Grid.Row="3" ItemsSource="{Binding Rows}" Style="{StaticResource PlainList}" ItemContainerStyle="{StaticResource RowItem}" Margin="0,4,0,0">
             <ListBox.ItemTemplate>
                 <DataTemplate>
-                    <Grid Height="34">
+                    <Grid Height="32">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="190"/>
@@ -84,7 +85,7 @@
                             <ColumnDefinition Width="104"/>
                         </Grid.ColumnDefinitions>
                         <DockPanel Margin="8,0,0,0">
-                            <Grid Width="18" Height="18" Margin="0,0,10,0" DockPanel.Dock="Left">
+                            <Grid Width="18" Height="18" Margin="0,0,8,0" DockPanel.Dock="Left">
                                 <Border Style="{StaticResource Avatar}" Visibility="{Binding Icon, Converter={StaticResource NotNullVis}}">
                                     <TextBlock Text="{Binding Initial}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource Text2}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
@@ -93,19 +94,19 @@
                             <TextBlock Text="{Binding ImageName}" DockPanel.Dock="Right" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="8,0" TextTrimming="CharacterEllipsis" MaxWidth="180"/>
                             <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                         </DockPanel>
-                        <Grid Grid.Column="1" Margin="8,0,10,0">
+                        <Grid Grid.Column="1" Margin="8,0,8,0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="70"/>
                             </Grid.ColumnDefinitions>
                             <Border Height="6" CornerRadius="3" Background="{StaticResource Surface3}" VerticalAlignment="Center">
-                                <Border CornerRadius="3" Background="{StaticResource CpuBrush}" RenderTransformOrigin="0,0.5">
+                                <Border CornerRadius="3" Background="{StaticResource AccentBrush}" RenderTransformOrigin="0,0.5">
                                     <Border.RenderTransform>
                                         <ScaleTransform ScaleX="{Binding CpuShare}"/>
                                     </Border.RenderTransform>
                                 </Border>
                             </Border>
-                            <TextBlock Grid.Column="1" Text="{Binding CpuTime}" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="12.5"/>
+                            <TextBlock Grid.Column="1" Text="{Binding CpuTime}" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="12" FontFamily="{StaticResource MonoFont}"/>
                         </Grid>
                         <TextBlock Grid.Column="2" Text="{Binding GpuTime}" Style="{StaticResource Cell}"/>
                         <TextBlock Grid.Column="3" Text="{Binding DiskIo}" Style="{StaticResource Cell}"/>

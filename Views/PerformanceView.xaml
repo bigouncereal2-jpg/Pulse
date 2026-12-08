@@ -25,7 +25,7 @@
                     <TextBlock Text="CPU" Style="{StaticResource H1}"/>
                     <TextBlock Text="{Binding Name}" Style="{StaticResource DeviceName}"/>
                 </DockPanel>
-                <DockPanel Margin="0,16,0,6">
+                <DockPanel Margin="0,16,0,8">
                     <Border DockPanel.Dock="Right" Style="{StaticResource SegmentHost}">
                         <StackPanel Orientation="Horizontal">
                             <RadioButton Style="{StaticResource Segment}" Content="Overall" GroupName="cpuview"
@@ -54,7 +54,7 @@
                                     <Grid>
                                         <c:LineChart Series="{Binding Series}" Maximum="100" Stroke="{StaticResource CpuBrush}" GridColumns="4" GridRows="2" StrokeThickness="1.2"
                                                      Points="{Binding DataContext.Points, RelativeSource={RelativeSource AncestorType=ItemsControl}}" Revision="{Binding Revision}"/>
-                                        <TextBlock Margin="6,3" FontSize="10.5" Foreground="{StaticResource Text3}">
+                                        <TextBlock Margin="8,4" FontSize="10.5" Foreground="{StaticResource Text3}">
                                             <Run Text="{Binding Label, Mode=OneWay}"/> <Run Text="{Binding Value, Mode=OneWay}" Foreground="{StaticResource Text2}"/>
                                         </TextBlock>
                                     </Grid>
@@ -64,11 +64,11 @@
                     </ItemsControl>
                 </Grid>
                 <DockPanel Margin="0,4,0,0">
-                    <TextBlock Text="100%" DockPanel.Dock="Right" Style="{StaticResource Muted}"/>
-                    <TextBlock Text="{Binding WindowText}" Style="{StaticResource Muted}"/>
+                    <TextBlock Text="100%" DockPanel.Dock="Right" Style="{StaticResource Mono}"/>
+                    <TextBlock Text="{Binding WindowText}" Style="{StaticResource Mono}"/>
                 </DockPanel>
 
-                <Grid Margin="0,18,0,0">
+                <Grid Margin="0,16,0,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="330"/>
@@ -102,19 +102,19 @@
                     <TextBlock Text="Memory" Style="{StaticResource H1}"/>
                     <TextBlock Text="{Binding Total}" Style="{StaticResource DeviceName}"/>
                 </DockPanel>
-                <DockPanel Margin="0,16,0,6">
-                    <TextBlock Text="{Binding Total}" DockPanel.Dock="Right" Style="{StaticResource Caption}"/>
+                <DockPanel Margin="0,16,0,8">
+                    <TextBlock Text="{Binding Total}" DockPanel.Dock="Right" Style="{StaticResource Mono}"/>
                     <TextBlock Text="Memory usage" Style="{StaticResource Caption}"/>
                 </DockPanel>
                 <Border Style="{StaticResource ChartFrame}" Height="260">
                     <c:LineChart Series="{Binding Series}" Maximum="{Binding Max}" Points="{Binding Points}" Stroke="{Binding Accent}" Revision="{Binding Revision}" HoverFormatter="{Binding Hover}" Cursor="Cross"/>
                 </Border>
                 <DockPanel Margin="0,4,0,0">
-                    <TextBlock Text="0" DockPanel.Dock="Right" Style="{StaticResource Muted}"/>
-                    <TextBlock Text="{Binding WindowText}" Style="{StaticResource Muted}"/>
+                    <TextBlock Text="0" DockPanel.Dock="Right" Style="{StaticResource Mono}"/>
+                    <TextBlock Text="{Binding WindowText}" Style="{StaticResource Mono}"/>
                 </DockPanel>
 
-                <TextBlock Text="Memory composition" Style="{StaticResource Caption}" Margin="0,14,0,6"/>
+                <TextBlock Text="Memory composition" Style="{StaticResource Caption}" Margin="0,16,0,8"/>
                 <Border CornerRadius="4" ClipToBounds="True" Height="34" BorderBrush="{StaticResource Line}" BorderThickness="1"
                         ToolTip="{Binding CompositionText}">
                     <Grid>
@@ -130,9 +130,9 @@
                         <Border Grid.Column="3" Background="Transparent"/>
                     </Grid>
                 </Border>
-                <TextBlock Text="{Binding CompositionText}" Style="{StaticResource Muted}" Margin="0,6,0,0"/>
+                <TextBlock Text="{Binding CompositionText}" Style="{StaticResource Muted}" Margin="0,8,0,0"/>
 
-                <Grid Margin="0,18,0,0">
+                <Grid Margin="0,16,0,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="330"/>
@@ -159,15 +159,15 @@
                     <TextBlock Text="{Binding Title}" Style="{StaticResource H1}"/>
                     <TextBlock Text="{Binding Subtitle}" Style="{StaticResource DeviceName}"/>
                 </DockPanel>
-                <DockPanel Margin="0,16,0,6">
-                    <TextBlock Text="100%" DockPanel.Dock="Right" Style="{StaticResource Caption}"/>
+                <DockPanel Margin="0,16,0,8">
+                    <TextBlock Text="100%" DockPanel.Dock="Right" Style="{StaticResource Mono}"/>
                     <TextBlock Text="Active time" Style="{StaticResource Caption}"/>
                 </DockPanel>
                 <Border Style="{StaticResource ChartFrame}" Height="190">
                     <c:LineChart Series="{Binding Series}" Maximum="100" Points="{Binding Points}" Stroke="{Binding Accent}" Revision="{Binding Revision}" HoverFormatter="{Binding Hover}" Cursor="Cross"/>
                 </Border>
-                <DockPanel Margin="0,14,0,6">
-                    <TextBlock Text="{Binding RateMaxLabel}" DockPanel.Dock="Right" Style="{StaticResource Caption}"/>
+                <DockPanel Margin="0,16,0,8">
+                    <TextBlock Text="{Binding RateMaxLabel}" DockPanel.Dock="Right" Style="{StaticResource Mono}"/>
                     <TextBlock Style="{StaticResource Caption}">
                         <Run Text="Disk transfer rate"/> <Run Text="  — solid: read · dashed: write" Foreground="{StaticResource Text3}"/>
                     </TextBlock>
@@ -176,11 +176,11 @@
                     <c:LineChart Series="{Binding ReadSeries}" Series2="{Binding WriteSeries}" Maximum="{Binding RateMax}" Points="{Binding Points}" Stroke="{Binding Accent}" Revision="{Binding Revision}" GridRows="2" HoverFormatter="{Binding Hover}" Cursor="Cross"/>
                 </Border>
                 <DockPanel Margin="0,4,0,0">
-                    <TextBlock Text="0" DockPanel.Dock="Right" Style="{StaticResource Muted}"/>
-                    <TextBlock Text="{Binding WindowText}" Style="{StaticResource Muted}"/>
+                    <TextBlock Text="0" DockPanel.Dock="Right" Style="{StaticResource Mono}"/>
+                    <TextBlock Text="{Binding WindowText}" Style="{StaticResource Mono}"/>
                 </DockPanel>
 
-                <Grid Margin="0,18,0,0">
+                <Grid Margin="0,16,0,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="330"/>
@@ -208,8 +208,8 @@
                     <TextBlock Text="{Binding Title}" Style="{StaticResource H1}"/>
                     <TextBlock Text="{Binding Adapter}" Style="{StaticResource DeviceName}"/>
                 </DockPanel>
-                <DockPanel Margin="0,16,0,6">
-                    <TextBlock Text="{Binding MaxLabel}" DockPanel.Dock="Right" Style="{StaticResource Caption}"/>
+                <DockPanel Margin="0,16,0,8">
+                    <TextBlock Text="{Binding MaxLabel}" DockPanel.Dock="Right" Style="{StaticResource Mono}"/>
                     <TextBlock Style="{StaticResource Caption}">
                         <Run Text="Throughput"/> <Run Text="  — solid: receive · dashed: send" Foreground="{StaticResource Text3}"/>
                     </TextBlock>
@@ -218,10 +218,10 @@
                     <c:LineChart Series="{Binding Series}" Series2="{Binding Series2}" Maximum="{Binding Max}" Points="{Binding Points}" Stroke="{Binding Accent}" Revision="{Binding Revision}" HoverFormatter="{Binding Hover}" Cursor="Cross"/>
                 </Border>
                 <DockPanel Margin="0,4,0,0">
-                    <TextBlock Text="0" DockPanel.Dock="Right" Style="{StaticResource Muted}"/>
-                    <TextBlock Text="{Binding WindowText}" Style="{StaticResource Muted}"/>
+                    <TextBlock Text="0" DockPanel.Dock="Right" Style="{StaticResource Mono}"/>
+                    <TextBlock Text="{Binding WindowText}" Style="{StaticResource Mono}"/>
                 </DockPanel>
-                <Grid Margin="0,18,0,0">
+                <Grid Margin="0,16,0,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="380"/>
@@ -229,7 +229,7 @@
                     <WrapPanel>
                         <c:Stat Label="Send" Value="{Binding Send}"/>
                         <c:Stat Label="Receive" Value="{Binding Receive}"/>
-                        <c:Stat Label="Since Pulse started" Value="{Binding Totals}"/>
+                        <c:Stat Label="This session" Value="{Binding Totals}"/>
                     </WrapPanel>
                     <StackPanel Grid.Column="1">
                         <c:Kv Key="Adapter name" Value="{Binding Adapter}"/>
@@ -249,21 +249,30 @@
                     <TextBlock Text="{Binding Title}" Style="{StaticResource H1}"/>
                     <TextBlock Text="{Binding Name}" Style="{StaticResource DeviceName}"/>
                 </DockPanel>
-                <ItemsControl ItemsSource="{Binding Engines}" Margin="-4,12,-4,0">
+                <DockPanel Margin="0,16,0,8">
+                    <TextBlock Text="100%" DockPanel.Dock="Right" Style="{StaticResource Mono}"/>
+                    <TextBlock Style="{StaticResource Caption}">
+                        <Run Text="% Utilization over"/> <Run Text="{Binding WindowText, Mode=OneWay}"/>
+                    </TextBlock>
+                </DockPanel>
+                <Border Style="{StaticResource ChartFrame}" Height="240">
+                    <c:LineChart Series="{Binding Series}" Maximum="100" Points="{Binding Points}" Stroke="{Binding Accent}" Revision="{Binding Revision}" HoverFormatter="{Binding Hover}" Cursor="Cross"/>
+                </Border>
+                <ItemsControl ItemsSource="{Binding Engines}" Margin="-4,16,-4,0">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
-                            <UniformGrid Columns="2"/>
+                            <UniformGrid Columns="4"/>
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <StackPanel Margin="4,4,4,6">
-                                <DockPanel Margin="0,0,0,5">
-                                    <TextBlock Text="{Binding Value}" DockPanel.Dock="Right" Style="{StaticResource Caption}"/>
-                                    <TextBlock Text="{Binding Label}" Style="{StaticResource Caption}"/>
+                            <StackPanel Margin="4,4,4,8">
+                                <DockPanel Margin="0,0,0,4">
+                                    <TextBlock Text="{Binding Value}" DockPanel.Dock="Right" Style="{StaticResource Mono}"/>
+                                    <TextBlock Text="{Binding Label}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis"/>
                                 </DockPanel>
-                                <Border Style="{StaticResource ChartFrame}" Height="120">
-                                    <c:LineChart Series="{Binding Series}" Maximum="100" Stroke="{StaticResource GpuBrush}" GridColumns="6" GridRows="3"
+                                <Border Style="{StaticResource ChartFrame}" Height="56">
+                                    <c:LineChart Series="{Binding Series}" Maximum="100" Stroke="{StaticResource GpuBrush}" GridColumns="0" GridRows="0" StrokeThickness="1.2"
                                                  Points="{Binding DataContext.Points, RelativeSource={RelativeSource AncestorType=ItemsControl}}" Revision="{Binding Revision}"
                                                  HoverFormatter="{Binding DataContext.Hover, RelativeSource={RelativeSource AncestorType=ItemsControl}}" Cursor="Cross"/>
                                 </Border>
@@ -271,21 +280,21 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <DockPanel Margin="0,10,0,5">
-                    <TextBlock Text="{Binding DedicatedMaxLabel}" DockPanel.Dock="Right" Style="{StaticResource Caption}"/>
+                <DockPanel Margin="0,8,0,4">
+                    <TextBlock Text="{Binding DedicatedMaxLabel}" DockPanel.Dock="Right" Style="{StaticResource Mono}"/>
                     <TextBlock Text="Dedicated GPU memory usage" Style="{StaticResource Caption}"/>
                 </DockPanel>
                 <Border Style="{StaticResource ChartFrame}" Height="64">
                     <c:LineChart Series="{Binding DedicatedSeries}" Maximum="{Binding DedicatedMax}" Points="{Binding Points}" Stroke="{Binding Accent}" Revision="{Binding Revision}" GridRows="1"/>
                 </Border>
-                <DockPanel Margin="0,10,0,5">
-                    <TextBlock Text="{Binding SharedMaxLabel}" DockPanel.Dock="Right" Style="{StaticResource Caption}"/>
+                <DockPanel Margin="0,8,0,4">
+                    <TextBlock Text="{Binding SharedMaxLabel}" DockPanel.Dock="Right" Style="{StaticResource Mono}"/>
                     <TextBlock Text="Shared GPU memory usage" Style="{StaticResource Caption}"/>
                 </DockPanel>
                 <Border Style="{StaticResource ChartFrame}" Height="64">
                     <c:LineChart Series="{Binding SharedSeries}" Maximum="{Binding SharedMax}" Points="{Binding Points}" Stroke="{Binding Accent}" Revision="{Binding Revision}" GridRows="1"/>
                 </Border>
-                <Grid Margin="0,18,0,0">
+                <Grid Margin="0,16,0,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="330"/>
@@ -300,8 +309,8 @@
                     <StackPanel Grid.Column="1">
                         <c:Kv Key="Adapter" Value="{Binding Name}"/>
                         <c:Kv Key="Adapter LUID" Value="{Binding Luid}"/>
-                        <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,6,0,0"
-                                   Text="Temperature is read only while the GPU is active, so a sleeping laptop GPU is never woken up."/>
+                        <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,8,0,0"
+                                   Text="Temperature is read only while the GPU is busy, so a sleeping GPU stays asleep"/>
                     </StackPanel>
                 </Grid>
             </StackPanel>
@@ -313,8 +322,8 @@
                     <TextBlock Text="Power" Style="{StaticResource H1}"/>
                     <TextBlock Text="{Binding Source}" Style="{StaticResource DeviceName}"/>
                 </DockPanel>
-                <DockPanel Margin="0,16,0,6">
-                    <TextBlock Text="{Binding MaxLabel}" DockPanel.Dock="Right" Style="{StaticResource Caption}"/>
+                <DockPanel Margin="0,16,0,8">
+                    <TextBlock Text="{Binding MaxLabel}" DockPanel.Dock="Right" Style="{StaticResource Mono}"/>
                     <TextBlock Style="{StaticResource Caption}">
                         <Run Text="Power draw"/> <Run Text="  — solid: total · dashed: CPU package" Foreground="{StaticResource Text3}"/>
                     </TextBlock>
@@ -324,48 +333,48 @@
                                  Revision="{Binding Revision}" HoverFormatter="{Binding Hover}" Cursor="Cross"/>
                 </Border>
                 <DockPanel Margin="0,4,0,0">
-                    <TextBlock Text="0 W" DockPanel.Dock="Right" Style="{StaticResource Muted}"/>
-                    <TextBlock Text="{Binding WindowText}" Style="{StaticResource Muted}"/>
+                    <TextBlock Text="0 W" DockPanel.Dock="Right" Style="{StaticResource Mono}"/>
+                    <TextBlock Text="{Binding WindowText}" Style="{StaticResource Mono}"/>
                 </DockPanel>
-                <ItemsControl ItemsSource="{Binding Parts}" Margin="-4,10,-4,0">
+                <ItemsControl ItemsSource="{Binding Parts}" Margin="-4,8,-4,0">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
-                            <UniformGrid Columns="2"/>
+                            <UniformGrid Columns="4"/>
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <StackPanel Margin="4,4,4,6">
-                                <DockPanel Margin="0,0,0,5">
-                                    <TextBlock Text="{Binding Value}" DockPanel.Dock="Right" Style="{StaticResource Caption}"/>
+                            <StackPanel Margin="4,4,4,8">
+                                <DockPanel Margin="0,0,0,4">
+                                    <TextBlock Text="{Binding Value}" DockPanel.Dock="Right" Style="{StaticResource Mono}"/>
                                     <TextBlock Text="{Binding Label}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis"/>
                                 </DockPanel>
-                                <Border Style="{StaticResource ChartFrame}" Height="80">
-                                    <c:LineChart Series="{Binding Series}" Maximum="{Binding Max}" Stroke="{StaticResource PowerBrush}" GridColumns="6" GridRows="2"
+                                <Border Style="{StaticResource ChartFrame}" Height="56">
+                                    <c:LineChart Series="{Binding Series}" Maximum="{Binding Max}" Stroke="{StaticResource PowerBrush}" GridColumns="0" GridRows="0" StrokeThickness="1.2"
                                                  Points="{Binding DataContext.Points, RelativeSource={RelativeSource AncestorType=ItemsControl}}" Revision="{Binding Revision}"/>
                                 </Border>
                             </StackPanel>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <Grid Margin="0,18,0,0">
+                <Grid Margin="0,16,0,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="360"/>
                     </Grid.ColumnDefinitions>
                     <WrapPanel>
                         <c:Stat Label="Current" Value="{Binding Now}"/>
-                        <c:Stat Label="Average (session)" Value="{Binding Average}"/>
-                        <c:Stat Label="Peak (session)" Value="{Binding PeakText}"/>
-                        <c:Stat Label="Energy used (session)" Value="{Binding Energy}"/>
+                        <c:Stat Label="Session average" Value="{Binding Average}"/>
+                        <c:Stat Label="Session peak" Value="{Binding PeakText}"/>
+                        <c:Stat Label="Session energy" Value="{Binding Energy}"/>
                     </WrapPanel>
                     <StackPanel Grid.Column="1">
                         <c:Kv Key="CPU package" Value="{Binding CpuPackage}"/>
                         <c:Kv Key="CPU cores" Value="{Binding CpuCores}"/>
                         <c:Kv Key="NVIDIA GPU" Value="{Binding Gpu}"/>
                         <c:Kv Key="Battery" Value="{Binding Battery}"/>
-                        <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,6,0,0"
-                                   Text="On battery, the total is the whole laptop's draw (battery discharge rate). Plugged in, it's the measured parts: CPU package (includes the integrated GPU) plus the NVIDIA GPU. The NVIDIA GPU is only read while it's awake."/>
+                        <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,8,0,0"
+                                   Text="On battery the total is the whole laptop. Plugged in it is the CPU package, which includes the integrated GPU, plus the NVIDIA GPU while it is awake"/>
                     </StackPanel>
                 </Grid>
             </StackPanel>
@@ -379,7 +388,7 @@
         </Grid.ColumnDefinitions>
 
         <ListBox ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}" Style="{StaticResource PlainList}"
-                 ItemContainerStyle="{StaticResource DeviceItem}" Margin="12,14,6,14"
+                 ItemContainerStyle="{StaticResource DeviceItem}" Margin="12,16,8,16"
                  VirtualizingPanel.IsVirtualizing="False">
             <ListBox.ItemTemplate>
                 <DataTemplate>
@@ -393,7 +402,7 @@
                                          Stroke="{Binding Accent}" Revision="{Binding Revision}" GridColumns="0" GridRows="0" StrokeThickness="1.2"/>
                         </Border>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="8,0,0,0">
-                            <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="Medium" TextTrimming="CharacterEllipsis"/>
                             <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
                             <TextBlock Text="{Binding Summary}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis"
                                        Visibility="{Binding Summary, Converter={StaticResource NullVis}}"/>
@@ -404,7 +413,7 @@
         </ListBox>
 
         <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Focusable="False">
-            <ContentControl Content="{Binding SelectedDevice}" Margin="18,18,28,24" Focusable="False"/>
+            <ContentControl Content="{Binding SelectedDevice}" Margin="16,16,28,24" Focusable="False"/>
         </ScrollViewer>
     </Grid>
 </UserControl>

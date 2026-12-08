@@ -16,6 +16,7 @@ public sealed class HistoryChartVM : ObservableObject
     public required System.Windows.Media.Brush Accent { get; init; }
     public string Legend { get; init; } = "";
     public string Metric { get; init; } = "cpu";
+    public double ChartHeight { get; init; } = 112;
     public ISeries? Series { get => _series; set => Set(ref _series, value); }
     public ISeries? Series2 { get => _series2; set => Set(ref _series2, value); }
     public double Max { get => _max; set => Set(ref _max, value); }
@@ -32,7 +33,7 @@ public sealed class HistoryVM : ObservableObject
     string _range = "1h", _startLabel = "", _midLabel = "", _recorded = "", _avgCpu = "", _avgMem = "", _network = "", _disk = "", _since = "";
     bool _busy, _empty;
 
-    public HistoryChartVM Cpu { get; } = new() { Title = "CPU", Metric = "cpu", Accent = Palette.Get("CpuBrush"), Legend = "Solid: average · Dashed: peak" };
+    public HistoryChartVM Cpu { get; } = new() { Title = "CPU", Metric = "cpu", ChartHeight = 200, Accent = Palette.Get("CpuBrush"), Legend = "Solid: average · Dashed: peak" };
     public HistoryChartVM Memory { get; } = new() { Title = "Memory", Metric = "mem", Accent = Palette.Get("MemBrush") };
     public HistoryChartVM Disk { get; } = new() { Title = "Disk active time", Metric = "disk", Accent = Palette.Get("DiskBrush"), Legend = "Busiest disk" };
     public HistoryChartVM Network { get; } = new() { Title = "Network", Metric = "net", Accent = Palette.Get("NetBrush"), Legend = "Solid: download · Dashed: upload" };
@@ -115,12 +116,12 @@ public sealed class HistoryVM : ObservableObject
         Moment.Subtitle = nl >= 0 ? hover[(nl + 1)..] : hover;
         Moment.Note = chart.Metric switch
         {
-            "net" => "Per-app network use isn't tracked by Windows counters, so apps are ranked by CPU.",
-            "power" => "Per-app power isn't measured, so apps are ranked by CPU (the biggest driver of power draw).",
-            "mem" => "Ranked by peak memory during this period.",
-            "disk" => "Ranked by disk I/O during this period.",
-            "gpu" => "Ranked by GPU use during this period.",
-            _ => "Ranked by average CPU use during this period.",
+            "net" => "Windows doesn't track network use per app, so this list is ranked by CPU",
+            "power" => "Power isn't measured per app, so this list is ranked by CPU",
+            "mem" => "Ranked by peak memory",
+            "disk" => "Ranked by disk I/O",
+            "gpu" => "Ranked by GPU use",
+            _ => "Ranked by average CPU",
         };
         MomentData m;
         try { m = await Task.Run(() => _store.QueryMoment(from, to)); }
@@ -355,7 +356,7 @@ public sealed class MomentAppRow
 public sealed class MomentVM : ObservableObject
 {
     const string DefaultTitle = "Apps at a moment";
-    const string DefaultSubtitle = "Hover over any graph to see which apps were running then. Click a point to pin it so you can scroll the list.";
+    const string DefaultSubtitle = "Hover a graph to see what was running. Click to pin it";
     string _title = DefaultTitle, _subtitle = DefaultSubtitle, _note = "", _empty = "";
     bool _pinned;
     System.Windows.Media.Brush? _accent;

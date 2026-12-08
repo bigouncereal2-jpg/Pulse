@@ -6,49 +6,47 @@
         Width="1280" Height="820" MinWidth="980" MinHeight="620"
         Background="{StaticResource Bg}" Foreground="{StaticResource Text}"
         FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13"
-        TextOptions.TextFormattingMode="Display" UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display" UseLayoutRounding="True" Typography.NumeralAlignment="Tabular"
         WindowStartupLocation="CenterScreen">
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="216"/>
+            <ColumnDefinition Width="240"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
         <!-- Navigation -->
-        <Border Background="{StaticResource Surface}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0">
-            <DockPanel Margin="12,14,12,14">
-                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="6,2,0,22">
-                    <Border Width="30" Height="30" CornerRadius="8" Background="{StaticResource LogoBrush}">
-                        <Path Data="M4,16 L10,16 L13,8 L17,23 L20,13 L26,13" Stroke="White" StrokeThickness="2.4"
+        <Border Background="{StaticResource Sidebar}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0">
+            <DockPanel Margin="12,16,12,16">
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8,2,0,24">
+                    <Border Width="28" Height="28" CornerRadius="8" Background="{StaticResource Surface3}" BorderBrush="{StaticResource Line}" BorderThickness="1">
+                        <Path Data="M4,16 L10,16 L13,8 L17,23 L20,13 L26,13" Stroke="{StaticResource AccentBrush}" StrokeThickness="2"
                               StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stretch="Uniform" Margin="6"/>
                     </Border>
-                    <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
-                        <TextBlock Text="Pulse" FontSize="16" FontWeight="SemiBold"/>
+                    <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="Pulse" FontSize="16" FontWeight="Medium"/>
                         <TextBlock Text="Task Manager" Style="{StaticResource Muted}" FontSize="11"/>
                     </StackPanel>
                 </StackPanel>
 
-                <!-- Live mini summary -->
-                <Border DockPanel.Dock="Bottom" Style="{StaticResource Card}" Padding="12,10" Margin="0,10,0,0">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition/>
-                            <ColumnDefinition/>
-                            <ColumnDefinition/>
-                        </Grid.ColumnDefinitions>
-                        <StackPanel>
-                            <TextBlock Text="CPU" Style="{StaticResource Muted}" FontSize="10.5"/>
-                            <TextBlock Text="{Binding NavCpu}" Foreground="{StaticResource CpuBrush}" FontWeight="SemiBold" FontSize="14"/>
-                        </StackPanel>
-                        <StackPanel Grid.Column="1">
-                            <TextBlock Text="MEM" Style="{StaticResource Muted}" FontSize="10.5"/>
-                            <TextBlock Text="{Binding NavMem}" Foreground="{StaticResource MemBrush}" FontWeight="SemiBold" FontSize="14"/>
-                        </StackPanel>
-                        <StackPanel Grid.Column="2">
-                            <TextBlock Text="GPU" Style="{StaticResource Muted}" FontSize="10.5"/>
-                            <TextBlock Text="{Binding NavGpu}" Foreground="{StaticResource GpuBrush}" FontWeight="SemiBold" FontSize="14"/>
-                        </StackPanel>
-                    </Grid>
+                <!-- Live readout -->
+                <Border DockPanel.Dock="Bottom" Background="{StaticResource Surface}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="12" Padding="12" Margin="0,12,0,0">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,4">
+                            <TextBlock Text="{Binding NavCpu}" DockPanel.Dock="Right" FontFamily="{StaticResource MonoFont}" FontSize="12"/>
+                            <Ellipse Width="6" Height="6" Fill="{StaticResource CpuBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBlock Text="CPU" Style="{StaticResource Caption}"/>
+                        </DockPanel>
+                        <DockPanel Margin="0,0,0,4">
+                            <TextBlock Text="{Binding NavMem}" DockPanel.Dock="Right" FontFamily="{StaticResource MonoFont}" FontSize="12"/>
+                            <Ellipse Width="6" Height="6" Fill="{StaticResource MemBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBlock Text="Memory" Style="{StaticResource Caption}"/>
+                        </DockPanel>
+                        <DockPanel>
+                            <TextBlock Text="{Binding NavGpu}" DockPanel.Dock="Right" FontFamily="{StaticResource MonoFont}" FontSize="12"/>
+                            <Ellipse Width="6" Height="6" Fill="{StaticResource GpuBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBlock Text="GPU" Style="{StaticResource Caption}"/>
+                        </DockPanel>
+                    </StackPanel>
                 </Border>
                 <RadioButton DockPanel.Dock="Bottom" Style="{StaticResource NavButton}" Tag="&#xE713;" Content="Settings"
                              IsChecked="{Binding Page, Converter={StaticResource Eq}, ConverterParameter=settings}"/>

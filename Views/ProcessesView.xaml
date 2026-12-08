@@ -4,7 +4,7 @@
     <UserControl.Resources>
         <Style x:Key="HeaderTotal" TargetType="TextBlock">
             <Setter Property="FontSize" Value="15"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontFamily" Value="{StaticResource MonoFont}"/>
             <Setter Property="Foreground" Value="{StaticResource Text}"/>
             <Setter Property="HorizontalAlignment" Value="Right"/>
         </Style>
@@ -16,8 +16,9 @@
         <Style x:Key="Cell" TargetType="TextBlock">
             <Setter Property="HorizontalAlignment" Value="Right"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="Margin" Value="0,0,10,0"/>
-            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Margin" Value="0,0,12,0"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontFamily" Value="{StaticResource MonoFont}"/>
         </Style>
         <Style x:Key="Heat" TargetType="Border">
             <Setter Property="CornerRadius" Value="4"/>
@@ -25,7 +26,7 @@
         </Style>
     </UserControl.Resources>
 
-    <Grid Margin="22,18,22,12">
+    <Grid Margin="24,16,24,12">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -34,12 +35,12 @@
         </Grid.RowDefinitions>
 
         <!-- Title + toolbar -->
-        <DockPanel Margin="0,0,0,14">
+        <DockPanel Margin="0,0,0,16">
             <TextBlock Text="Processes" Style="{StaticResource H1}" VerticalAlignment="Center"/>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                <TextBox Style="{StaticResource Search}" Width="230" Tag="Search name or PID"
+                <TextBox Style="{StaticResource Search}" Width="230" Tag="Search"
                          Text="{Binding Filter, UpdateSourceTrigger=PropertyChanged}"/>
-                <Border Style="{StaticResource SegmentHost}" Margin="14,0,0,0" VerticalAlignment="Center"
+                <Border Style="{StaticResource SegmentHost}" Margin="16,0,0,0" VerticalAlignment="Center"
                         Visibility="{Binding HasGpuChoice, Converter={StaticResource BoolVis}}">
                     <ItemsControl ItemsSource="{Binding GpuOptions}">
                         <ItemsControl.ItemsPanel>
@@ -49,15 +50,15 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <RadioButton Style="{StaticResource Segment}" Content="{Binding Label}" ToolTip="{Binding Tip}" Padding="10,4"
+                                <RadioButton Style="{StaticResource Segment}" Content="{Binding Label}" ToolTip="{Binding Tip}" Padding="8,4"
                                              GroupName="procgpu" IsChecked="{Binding IsSelected}"/>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </Border>
-                <CheckBox Style="{StaticResource Switch}" Content="Group by app" Foreground="{StaticResource Text2}" Margin="18,0,0,0"
+                <CheckBox Style="{StaticResource Switch}" Content="Group by app" Foreground="{StaticResource Text2}" Margin="16,0,0,0"
                           IsChecked="{Binding GroupByApp}" VerticalAlignment="Center"/>
-                <Button Style="{StaticResource Ghost}" Margin="18,0,0,0" Command="{Binding OpenLocationCommand}" ToolTip="Open file location">
+                <Button Style="{StaticResource Ghost}" Margin="16,0,0,0" Command="{Binding OpenLocationCommand}" ToolTip="Open file location">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE838;" Style="{StaticResource Icon}" FontSize="13"/>
                         <TextBlock Text="Open location" Margin="8,0,0,0"/>
@@ -73,7 +74,7 @@
         </DockPanel>
 
         <!-- Column headers -->
-        <Border Grid.Row="1" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="0,0,10,6">
+        <Border Grid.Row="1" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="0,0,8,8">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -98,25 +99,25 @@
                 </Button>
                 <Button Grid.Column="2" Style="{StaticResource HeaderButton}" Command="{Binding SortCommand}" CommandParameter="cpu">
                     <StackPanel>
-                        <TextBlock Text="{Binding CpuTotal}" Style="{StaticResource HeaderTotal}" Foreground="{StaticResource CpuBrush}"/>
+                        <TextBlock Text="{Binding CpuTotal}" Style="{StaticResource HeaderTotal}"/>
                         <TextBlock Style="{StaticResource HeaderName}"><Run Text="CPU"/><Run Text="{Binding CpuArrow, Mode=OneWay}"/></TextBlock>
                     </StackPanel>
                 </Button>
                 <Button Grid.Column="3" Style="{StaticResource HeaderButton}" Command="{Binding SortCommand}" CommandParameter="mem">
                     <StackPanel>
-                        <TextBlock Text="{Binding MemTotal}" Style="{StaticResource HeaderTotal}" Foreground="{StaticResource MemBrush}"/>
+                        <TextBlock Text="{Binding MemTotal}" Style="{StaticResource HeaderTotal}"/>
                         <TextBlock Style="{StaticResource HeaderName}"><Run Text="Memory"/><Run Text="{Binding MemArrow, Mode=OneWay}"/></TextBlock>
                     </StackPanel>
                 </Button>
                 <Button Grid.Column="4" Style="{StaticResource HeaderButton}" Command="{Binding SortCommand}" CommandParameter="disk">
                     <StackPanel>
-                        <TextBlock Text="{Binding DiskTotal}" Style="{StaticResource HeaderTotal}" Foreground="{StaticResource DiskBrush}"/>
+                        <TextBlock Text="{Binding DiskTotal}" Style="{StaticResource HeaderTotal}"/>
                         <TextBlock Style="{StaticResource HeaderName}"><Run Text="Disk"/><Run Text="{Binding DiskArrow, Mode=OneWay}"/></TextBlock>
                     </StackPanel>
                 </Button>
                 <Button Grid.Column="5" Style="{StaticResource HeaderButton}" Command="{Binding SortCommand}" CommandParameter="gpu">
                     <StackPanel>
-                        <TextBlock Text="{Binding GpuTotal}" Style="{StaticResource HeaderTotal}" Foreground="{StaticResource GpuBrush}"/>
+                        <TextBlock Text="{Binding GpuTotal}" Style="{StaticResource HeaderTotal}"/>
                         <TextBlock Style="{StaticResource HeaderName}"><Run Text="{Binding GpuHeader, Mode=OneWay}"/><Run Text="{Binding GpuArrow, Mode=OneWay}"/></TextBlock>
                     </StackPanel>
                 </Button>
@@ -154,25 +155,25 @@
                                 <ToggleButton Style="{StaticResource Chevron}" IsChecked="{Binding IsExpanded}"
                                               Visibility="{Binding HasChildren, Converter={StaticResource BoolVis}}"/>
                             </Grid>
-                            <Grid Width="18" Height="18" Margin="2,0,10,0" DockPanel.Dock="Left">
+                            <Grid Width="18" Height="18" Margin="2,0,8,0" DockPanel.Dock="Left">
                                 <Border Style="{StaticResource Avatar}" Visibility="{Binding Icon, Converter={StaticResource NotNullVis}}">
                                     <TextBlock Text="{Binding Initial}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource Text2}"
                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <Image Source="{Binding Icon}" RenderOptions.BitmapScalingMode="HighQuality"/>
                             </Grid>
-                            <TextBlock Text="{Binding CountText}" DockPanel.Dock="Right" Foreground="{StaticResource Text3}" VerticalAlignment="Center" Margin="6,0,8,0"/>
+                            <TextBlock Text="{Binding CountText}" DockPanel.Dock="Right" Foreground="{StaticResource Text3}" VerticalAlignment="Center" Margin="8,0,8,0"/>
                             <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding ImageName}"/>
                         </DockPanel>
 
                         <TextBlock Grid.Column="1" Text="{Binding PidText}" Style="{StaticResource Cell}" Foreground="{StaticResource Text3}"/>
-                        <Border Grid.Column="2" Style="{StaticResource Heat}" Background="{StaticResource CpuBrush}" Opacity="{Binding CpuHeat}"/>
+                        <Border Grid.Column="2" Style="{StaticResource Heat}" Background="{StaticResource HeatBrush}" Opacity="{Binding CpuHeat}"/>
                         <TextBlock Grid.Column="2" Text="{Binding CpuText}" Style="{StaticResource Cell}"/>
-                        <Border Grid.Column="3" Style="{StaticResource Heat}" Background="{StaticResource MemBrush}" Opacity="{Binding MemHeat}"/>
+                        <Border Grid.Column="3" Style="{StaticResource Heat}" Background="{StaticResource HeatBrush}" Opacity="{Binding MemHeat}"/>
                         <TextBlock Grid.Column="3" Text="{Binding MemText}" Style="{StaticResource Cell}"/>
-                        <Border Grid.Column="4" Style="{StaticResource Heat}" Background="{StaticResource DiskBrush}" Opacity="{Binding DiskHeat}"/>
+                        <Border Grid.Column="4" Style="{StaticResource Heat}" Background="{StaticResource HeatBrush}" Opacity="{Binding DiskHeat}"/>
                         <TextBlock Grid.Column="4" Text="{Binding DiskText}" Style="{StaticResource Cell}"/>
-                        <Border Grid.Column="5" Style="{StaticResource Heat}" Background="{StaticResource GpuBrush}" Opacity="{Binding GpuHeat}"/>
+                        <Border Grid.Column="5" Style="{StaticResource Heat}" Background="{StaticResource HeatBrush}" Opacity="{Binding GpuHeat}"/>
                         <TextBlock Grid.Column="5" Text="{Binding GpuText}" Style="{StaticResource Cell}"/>
                         <TextBlock Grid.Column="6" Text="{Binding GpuEngine}" Foreground="{StaticResource Text2}" FontSize="12" VerticalAlignment="Center" Margin="8,0,0,0" TextTrimming="CharacterEllipsis"/>
                     </Grid>

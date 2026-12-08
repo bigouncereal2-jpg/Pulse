@@ -15,10 +15,10 @@ foreach ($s in $sizes) {
     $path.AddArc($w - $r * 2, $w - $r * 2, $r * 2, $r * 2, 0, 90)
     $path.AddArc(0, $w - $r * 2, $r * 2, $r * 2, 90, 90)
     $path.CloseFigure()
-    $brush = New-Object System.Drawing.Drawing2D.LinearGradientBrush (New-Object System.Drawing.PointF 0, 0), (New-Object System.Drawing.PointF $s, $s), ([System.Drawing.Color]::FromArgb(255, 78, 168, 255)), ([System.Drawing.Color]::FromArgb(255, 181, 123, 255))
+    $brush = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(255, 35, 35, 37))
     $g.FillPath($brush, $path)
     $pw = [single]([Math]::Max(1.5, $s / 11.0))
-    $pen = New-Object System.Drawing.Pen ([System.Drawing.Color]::White), $pw
+    $pen = New-Object System.Drawing.Pen ([System.Drawing.Color]::FromArgb(255, 90, 169, 248)), $pw
     $pen.LineJoin = 'Round'; $pen.StartCap = 'Round'; $pen.EndCap = 'Round'
     $pts = @(
         (New-Object System.Drawing.PointF ($s * 0.16), ($s * 0.55)),

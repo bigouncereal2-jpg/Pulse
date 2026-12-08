@@ -64,19 +64,20 @@ public sealed class ProcRowVM : ObservableObject
         PidText = procs.Count == 1 ? procs[0].Pid.ToString() : "";
         CountText = procs.Count > 1 ? $"({procs.Count})" : "";
         HasChildren = procs.Count > 1 && !child;
-        Indent = new Thickness(child ? 26 : 0, 0, 0, 0);
+        Indent = new Thickness(child ? 24 : 0, 0, 0, 0);
         CpuText = Cpu < 0.05 ? "0%" : Cpu < 10 ? $"{Cpu:0.0}%" : $"{Cpu:0}%";
         MemText = Memory >= 1073741824 ? $"{Memory / 1073741824.0:0.00} GB" : $"{Memory / 1048576.0:0.0} MB";
         DiskText = Disk < 0.05 * 1048576 ? "0 MB/s" : $"{Disk / 1048576.0:0.0} MB/s";
         GpuText = Gpu < 0.05 ? "0%" : $"{Gpu:0.0}%";
         GpuEngine = engine;
-        CpuHeat = Heat(Cpu / 40);
-        MemHeat = Heat(Memory / (1.5 * 1073741824.0));
-        DiskHeat = Heat(Disk / (20 * 1048576.0));
-        GpuHeat = Heat(Gpu / 40);
+        // One tint, only once a value is worth noticing: 1% CPU/GPU, 256 MB memory, 1 MB/s disk.
+        CpuHeat = Cpu < 1 ? 0 : Heat(Cpu / 40);
+        MemHeat = Memory < 256UL * 1048576 ? 0 : Heat(Memory / (2.0 * 1073741824.0));
+        DiskHeat = Disk < 1048576 ? 0 : Heat(Disk / (20 * 1048576.0));
+        GpuHeat = Gpu < 1 ? 0 : Heat(Gpu / 40);
     }
 
-    static double Heat(double x) => x < 0.02 ? 0 : 0.10 + Math.Min(1, x) * 0.45;
+    static double Heat(double x) => 0.10 + Math.Min(1, x) * 0.30;
 }
 
 public sealed class GpuOptionVM(ProcessesVM owner, int index, string luid, string label, string tip) : ObservableObject

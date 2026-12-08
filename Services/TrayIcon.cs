@@ -42,10 +42,10 @@ public sealed class TrayIcon : IDisposable
         {
             g.SmoothingMode = Drawing.Drawing2D.SmoothingMode.AntiAlias;
             g.Clear(Drawing.Color.Transparent);
-            using var bg = new Drawing.SolidBrush(Drawing.Color.FromArgb(255, 22, 26, 34));
+            using var bg = new Drawing.SolidBrush(Drawing.Color.FromArgb(255, 35, 35, 37));
             using var path = RoundRect(new Drawing.RectangleF(0, 0, size - 1, size - 1), 7);
             g.FillPath(bg, path);
-            using var bar = new Drawing.SolidBrush(Drawing.Color.FromArgb(255, 78, 168, 255));
+            using var bar = new Drawing.SolidBrush(Drawing.Color.FromArgb(255, 90, 169, 248));
             var values = _history.ToArray();
             const float pad = 4, bw = 3;
             for (var i = 0; i < values.Length; i++)
@@ -56,7 +56,7 @@ public sealed class TrayIcon : IDisposable
             }
             if (values.Length == 0)
             {
-                using var pen = new Drawing.Pen(Drawing.Color.White, 2.5f);
+                using var pen = new Drawing.Pen(Drawing.Color.FromArgb(255, 90, 169, 248), 2.5f);
                 g.DrawLines(pen, new Drawing.PointF[] { new(5, 17), new(11, 17), new(14, 9), new(18, 24), new(21, 15), new(27, 15) });
             }
         }
