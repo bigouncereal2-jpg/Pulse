@@ -122,7 +122,7 @@
             </Border>
 
             <TextBlock Style="{StaticResource Muted}" Margin="2,16,0,0" TextWrapping="Wrap"
-                       Text="Pulse 1.0 · Metrics come from Windows performance counters (the same sources Task Manager uses). Run as administrator to end elevated or system processes."/>
+                       Text="Pulse 1.0 · Metrics come from Windows performance counters (the same sources Task Manager uses). Pulse runs as administrator, like Task Manager, so it can end elevated and system processes."/>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

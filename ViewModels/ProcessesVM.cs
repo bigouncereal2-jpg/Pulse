@@ -282,7 +282,7 @@ public sealed class ProcessesVM : ObservableObject
         }
         if (failed > 0)
             MessageBox.Show(failed == row.Pids.Count
-                    ? "Windows denied access. Restart Pulse as administrator to end system or elevated processes."
+                    ? "Windows denied access. Protected system processes (like csrss or the System process) can't be ended, even by Task Manager."
                     : $"{failed} of {row.Pids.Count} processes could not be ended (access denied).",
                 "End task", MessageBoxButton.OK, MessageBoxImage.Information);
     }

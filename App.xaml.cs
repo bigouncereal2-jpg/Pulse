@@ -48,7 +48,13 @@ public partial class App : Application
         AppDomain.CurrentDomain.UnhandledException += (_, args) => { if (args.ExceptionObject is Exception ex) Log(ex); };
 
         base.OnStartup(e);
+        // Like Task Manager: with an admin token, enable SeDebugPrivilege so system and service processes can be ended.
+        if (AppSettings.IsElevated())
+        {
+            try { System.Diagnostics.Process.EnterDebugMode(); } catch (Exception ex) { Log(ex); }
+        }
         _settings = AppSettings.Load();
+        if (_settings.StartWithWindows) AppSettings.ApplyStartup(true);
         HardwareInfo.Load();
         _store = new HistoryStore();
         _sampler = new Sampler();

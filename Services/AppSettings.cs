@@ -49,15 +49,35 @@ public sealed class AppSettings
         catch (Exception ex) { App.Log(ex); }
     }
 
+    /// <summary>
+    /// Pulse runs elevated, and Windows won't start elevated apps from the Run key at sign-in,
+    /// so startup uses a scheduled task with highest privileges (like Task Manager's own startup).
+    /// </summary>
     public static void ApplyStartup(bool enabled)
     {
         try
         {
-            using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run", true);
-            if (key == null) return;
-            if (enabled) key.SetValue("Pulse", $"\"{Environment.ProcessPath}\" --tray");
-            else key.DeleteValue("Pulse", false);
+            using (var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run", true))
+                key?.DeleteValue("Pulse", false);
+            var args = enabled
+                ? $"/Create /F /TN \"Pulse\" /SC ONLOGON /RL HIGHEST /DELAY 0000:15 /TR \"\\\"{Environment.ProcessPath}\\\" --tray\""
+                : "/Delete /F /TN \"Pulse\"";
+            using var p = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("schtasks.exe", args)
+            {
+                CreateNoWindow = true,
+                UseShellExecute = false,
+                RedirectStandardError = true,
+                RedirectStandardOutput = true,
+            });
+            p?.WaitForExit(10000);
+            if (p is { ExitCode: not 0 } && enabled) App.Log(new Exception("schtasks failed: " + p.StandardError.ReadToEnd()));
         }
         catch (Exception ex) { App.Log(ex); }
+    }
+
+    public static bool IsElevated()
+    {
+        using var id = System.Security.Principal.WindowsIdentity.GetCurrent();
+        return new System.Security.Principal.WindowsPrincipal(id).IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator);
     }
 }
